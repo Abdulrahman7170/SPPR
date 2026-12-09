@@ -40,9 +40,16 @@ Alle velden en voorbeelden staan ook live op http://localhost:8000/docs.
 
 ## Voor Jens & Abdulrahman (Vue)
 
-1. Kopieer [`clients/vue/api.js`](../clients/vue/api.js) naar `src/api.js`.
-2. Zet eventueel in `.env`: `VITE_API_URL=http://localhost:8000`.
-3. Voorbeeld "Speel"-knop:
+**De website is al gekoppeld.** Alle pagina's gebruiken de API: registreren, inloggen, Coin Shop,
+My Upgrades, My Account en het Dashboard met de Speel-knop
+(zie `Full-stack/coin-collector-website/src/views/DashboardView.vue`).
+
+- `src/api.js` – alle API-functies. Dit is een kopie van [`clients/vue/api.js`](../clients/vue/api.js):
+  verander je er iets in, kopieer het dan naar de andere plek zodat ze gelijk blijven.
+- `src/stores/authStore.js` – de ingelogde speler. `src/stores/upgradeStore.js` – coins, shop, upgrades, ingeschakelde boosts.
+- Andere API-adres (bv. gedeelde pc)? Zet in `.env`: `VITE_API_URL=http://<ip>:8000`.
+
+Zo werkt de Speel-knop:
 
 ```js
 import { startGame, waitForGameResult } from "@/api";
@@ -59,6 +66,11 @@ Foutmeldingen: `err.message` is een Nederlandse tekst van de API, `err.status` d
 (401 niet ingelogd, 402 niet genoeg coins, 403 personage niet gekocht, 409 al in gebruik).
 
 ## Voor Jarno (Unreal)
+
+> **Let op: het Unreal-project komt nu niet op GitHub.** In de `.gitignore` in de hoofdmap van de repo staat de regel `/Game/`,
+> waardoor alles in de map `Game` wordt overgeslagen. Wil je de game via GitHub delen, haal die regel dan weg.
+> `Binaries/`, `Intermediate/`, `Saved/` en `DerivedDataCache/` blijven overgeslagen. Bestanden boven 100 MB
+> weigert GitHub; gebruik daarvoor Git LFS (`git lfs track "*.uasset" "*.umap"`).
 
 ### 1. Token ophalen bij het opstarten
 
