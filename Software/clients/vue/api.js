@@ -2,7 +2,9 @@
 // Kopieer dit bestand naar src/api.js in het Vue-project.
 // Gebruik: import * as api from "@/api";  await api.login("koen", "geheim123");
 
-export const API_URL = import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
+// Standaard de online API (gedeelde database). Lokaal testen met je eigen API:
+// zet in .env.local: VITE_API_URL=http://localhost:8000
+export const API_URL = import.meta.env?.VITE_API_URL ?? "https://sppr-api.onrender.com";
 
 const TOKEN_KEY = "sppr_token";
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

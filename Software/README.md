@@ -5,6 +5,23 @@ Slaat spelers, scores, coins, gekochte upgrades en personages op, en start potje
 
 **Hoe alles aan elkaar knoopt, per teamlid: [docs/KOPPELING.md](docs/KOPPELING.md)**
 
+## Online (voor het hele team) ✅
+
+De API draait online met één gedeelde database. **Game en website gebruiken deze standaard:**
+
+- API: **https://sppr-api.onrender.com**
+- Alles uitproberen: **https://sppr-api.onrender.com/docs**
+
+Goed om te weten:
+
+- Gratis versie: na 15 minuten niks doen valt hij in slaap. Het eerste verzoek daarna duurt ~30-50 seconden, daarna is hij snel.
+- Elke merge naar `main` zet de nieuwe versie vanzelf online (Render, `render.yaml` in de hoofdmap).
+- De database staat bij Neon (PostgreSQL). De link staat als `DATABASE_URL` bij Render > sppr-api > Environment, niet in git.
+- Beheer (Render/Neon-accounts): Koen.
+
+Zelf lokaal een API draaien (bv. om endpoints te bouwen) kan nog steeds, zie hieronder. Laat de website dan naar je eigen API wijzen met
+`Full-stack/coin-collector-website/.env.local`: `VITE_API_URL=http://localhost:8000`.
+
 ## Starten
 
 Dubbelklik op **`Start-API.cmd`**. De eerste keer maakt hij zelf `.venv` aan en installeert hij alles.
