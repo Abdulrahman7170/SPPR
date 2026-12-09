@@ -6,7 +6,7 @@ from sqlalchemy import delete, func, or_, select
 
 from app import config
 from app.database import utcnow
-from app.deps import DB, CurrentPlayer
+from app.deps import DB, CurrentPlayer, apply_admin_list
 from app.models import AuthToken, Player
 from app.schemas import LoginIn, PlayerOut, RegisterIn, TokenOut
 from app.security import hash_password, hash_token, new_token, verify_password
@@ -35,6 +35,7 @@ def register(data: RegisterIn, db: DB):
     player = Player(username=data.username, email=data.email.lower(), password_hash=hash_password(data.password))
     db.add(player)
     db.commit()
+    apply_admin_list(db, player)
     return _issue_token(db, player)
 
 
@@ -46,6 +47,7 @@ def login(data: LoginIn, db: DB):
     if player is None or not verify_password(data.password, player.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Onjuiste gebruikersnaam of wachtwoord")
     db.execute(delete(AuthToken).where(AuthToken.player_id == player.id, AuthToken.expires_at < utcnow()))
+    apply_admin_list(db, player)
     return _issue_token(db, player)
 
 

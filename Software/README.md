@@ -120,7 +120,11 @@ Alles staat in de database (`sppr.db`) en is via de API te beheren.
 
 ### Beheer (alleen admins)
 
-Iemand admin maken (die persoon moet al een account hebben):
+**Online (https://sppr-api.onrender.com):** wie zich registreert of inlogt met een naam uit `ADMIN_USERNAMES`
+wordt vanzelf admin. Die lijst staat bij Render > sppr-api > Environment (nu: `koen,jarno,jens,abdulrahman`, hoofdletters maken niet uit).
+Iemand toevoegen: zet de naam erbij en klik op *Save*. Een admin kan ook anderen admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
+
+**Lokaal** (eigen `sppr.db`), de persoon moet al een account hebben:
 
 ```powershell
 Software\Maak-Admin.cmd koen

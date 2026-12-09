@@ -275,3 +275,15 @@ def test_upgrade_schema_adds_missing_column(tmp_path):
     finally:
         database.engine.dispose()
         database.engine = old_engine
+
+
+def test_admin_usernames_env(client, monkeypatch):
+    from app import config
+    import uuid
+    naam = "baas" + uuid.uuid4().hex[:6]
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
+    h = register(client, naam.upper())
+    assert client.get("/players/me", headers=h).json()["is_admin"] is True
+    assert client.get("/admin/players", headers=h).status_code == 200
+    h2 = register(client, "gewoon" + uuid.uuid4().hex[:6])
+    assert client.get("/players/me", headers=h2).json()["is_admin"] is False

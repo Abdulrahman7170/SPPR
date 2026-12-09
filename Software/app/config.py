@@ -10,6 +10,9 @@ for _prefix in ("postgres://", "postgresql://"):
         break
 
 # Vue dev-servers die de API mogen aanroepen (komma-gescheiden)
+# Gebruikersnamen die vanzelf admin worden (komma-gescheiden), bv. "koen,jarno". Online: Render > Environment.
+ADMIN_USERNAMES = {u.strip().lower() for u in os.getenv("ADMIN_USERNAMES", "").split(",") if u.strip()}
+
 CORS_ORIGINS = [
     o.strip()
     for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",")
