@@ -27,6 +27,15 @@ def get_current_player(
 CurrentPlayer = Annotated[Player, Depends(get_current_player)]
 
 
+def get_admin(player: CurrentPlayer) -> Player:
+    if not player.is_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Alleen voor beheerders (admin)")
+    return player
+
+
+AdminPlayer = Annotated[Player, Depends(get_admin)]
+
+
 def get_game_session(db: DB, x_game_token: Annotated[str, Header()]) -> GameSession:
     gs = db.scalar(select(GameSession).where(GameSession.token_hash == hash_token(x_game_token)))
     if gs is None:

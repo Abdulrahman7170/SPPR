@@ -1,64 +1,66 @@
-
 <script setup>
-// Haal het saldo en de gekochte upgrades op uit de gedeelde store.
-import { coins, purchasedUpgrades } from '../stores/upgradeStore'
+import { computed, onMounted, ref } from 'vue'
+import { isLoggedIn } from '../stores/authStore'
+import {
+  buy,
+  CATEGORY_NAMES,
+  coins,
+  imageFor,
+  loadMyUpgrades,
+  loadShop,
+  ownedQuantity,
+  shopItems,
+} from '../stores/upgradeStore'
 
 // Hier bewaren we meldingen voor de speler.
-import { ref } from 'vue'
 const message = ref('')
+const error = ref('')
+const loading = ref(true)
 
-// De drie Must-have upgrades van ons spel.
-const upgrades = [
-  {
-    id: 1,
-    name: 'Speed',
-    description: 'De speler kan sneller lopen.',
-    price: 100,
-    image: '/images/Speed.jpg'
-  },
-  {
-    id: 2,
-    name: 'Jump',
-    description: 'De speler kan hoger springen.',
-    price: 150,
-    image: '/images/Jump.jpg'
-  },
-  {
-    id: 3,
-    name: 'Magnet',
-    description: 'Trekt automatisch coins naar de speler.',
-    price: 200,
-    image: '/images/Magnet.jpg'
+// De items per categorie (boosts, perks, personages).
+const groups = computed(() =>
+  Object.entries(CATEGORY_NAMES)
+    .map(([category, title]) => ({
+      category,
+      title,
+      items: shopItems.value.filter((item) => item.category === category),
+    }))
+    .filter((group) => group.items.length > 0),
+)
+
+onMounted(async () => {
+  try {
+    await loadShop()
+    if (isLoggedIn.value) await loadMyUpgrades()
+  } catch (err) {
+    error.value = 'Kan de shop niet laden: ' + err.message
+  } finally {
+    loading.value = false
   }
-]
+})
+
+// Kan de speler dit item (nog) kopen?
+function canBuy(item) {
+  return isLoggedIn.value && ownedQuantity(item.code) < item.max_quantity && coins.value >= item.price
+}
+
+function buttonText(item) {
+  if (!isLoggedIn.value) return 'Log in om te kopen'
+  if (ownedQuantity(item.code) >= item.max_quantity) return 'Gekocht'
+  if (coins.value < item.price) return 'Niet genoeg coins'
+  return 'Kopen'
+}
 
 // Deze functie wordt uitgevoerd wanneer de speler op Kopen klikt.
-function buyUpgrade(upgrade) {
-
-  // Controleer of de speler deze upgrade al heeft gekocht.
-  const alreadyPurchased = purchasedUpgrades.value.some(
-    item => item.id === upgrade.id
-  )
-
-  if (alreadyPurchased) {
-    message.value = 'Je hebt deze upgrade al gekocht!'
-    return
+async function buyItem(item) {
+  message.value = ''
+  error.value = ''
+  try {
+    await buy(item.code)
+    message.value = item.name + ' is succesvol gekocht!'
+  } catch (err) {
+    error.value = err.message
   }
-
-  // Controleer of de speler genoeg coins heeft.
-  if (coins.value < upgrade.price) {
-    message.value = 'Je hebt niet genoeg coins!'
-    return
-  }
-
-  // Trek de prijs af van het gedeelde saldo.
-  coins.value -= upgrade.price
-
-  // Bewaar de upgrade in de gedeelde lijst.
-  purchasedUpgrades.value.push(upgrade)
-
-  // Toon een bericht aan de speler.
-  message.value = upgrade.name + ' is succesvol gekocht!'
 }
 </script>
 
@@ -67,40 +69,33 @@ function buyUpgrade(upgrade) {
     <h1>Coin Shop</h1>
 
     <!-- Toon het huidige saldo van de speler. -->
-    <section>
+    <section v-if="isLoggedIn">
       <h2>Huidig aantal coins</h2>
       <p>{{ coins }} coins</p>
     </section>
+    <p v-else><RouterLink to="/login">Log in</RouterLink> om upgrades te kopen.</p>
 
     <!-- Toon een melding na een aankoop. -->
-    <p v-if="message">{{ message }}</p>
+    <p v-if="message" class="success">{{ message }}</p>
+    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="loading">Laden...</p>
 
-    <section>
-      <h2>Beschikbare upgrades</h2>
+    <section v-for="group in groups" :key="group.category">
+      <h2>{{ group.title }}</h2>
 
       <!-- Herhaal dit artikel voor iedere upgrade. -->
-      <article v-for="upgrade in upgrades" :key="upgrade.id">
-        <h3>{{ upgrade.name }}</h3>
+      <article v-for="item in group.items" :key="item.code" class="card">
+        <h3>{{ item.name }}</h3>
 
-        <img
-          :src="upgrade.image"
-          :alt="'Afbeelding van ' + upgrade.name"
-        />
+        <img v-if="imageFor(item.code)" :src="imageFor(item.code)" :alt="'Afbeelding van ' + item.name" />
 
-        <p>{{ upgrade.description }}</p>
-        <p>Prijs: {{ upgrade.price }} coins</p>
+        <p>{{ item.description }}</p>
+        <p>Prijs: {{ item.price }} coins</p>
+        <p v-if="item.consumable" class="hint">Wordt verbruikt: 1 per potje.</p>
+        <p v-if="isLoggedIn && ownedQuantity(item.code) > 0">Je hebt er: {{ ownedQuantity(item.code) }}</p>
 
-        <!-- Schakel de knop uit als de upgrade al gekocht is. -->
-        <button
-          type="button"
-          :disabled="purchasedUpgrades.some(item => item.id === upgrade.id)"
-          @click="buyUpgrade(upgrade)"
-        >
-          {{
-            purchasedUpgrades.some(item => item.id === upgrade.id)
-              ? 'Gekocht'
-              : 'Kopen'
-          }}
+        <button type="button" :disabled="!canBuy(item)" @click="buyItem(item)">
+          {{ buttonText(item) }}
         </button>
       </article>
     </section>

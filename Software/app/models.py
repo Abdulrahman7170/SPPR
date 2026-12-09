@@ -18,6 +18,7 @@ class Player(Base):
     coins: Mapped[int] = mapped_column(default=0)  # huidig saldo (te besteden)
     total_coins_collected: Mapped[int] = mapped_column(default=0)  # alles ooit verzameld
     selected_character: Mapped[str] = mapped_column(String(32), default="default")
+    is_admin: Mapped[bool] = mapped_column(default=False)  # beheerder: mag shop/spelers/scores beheren
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     scores: Mapped[list["Score"]] = relationship(back_populates="player", cascade="all, delete-orphan")

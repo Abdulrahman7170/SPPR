@@ -78,6 +78,8 @@ Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-
 | My upgrades | `GET /players/me/upgrades` | ingelogd |
 | Personage kiezen | `GET /players/me/characters`, `PUT /players/me/character` `{code}` | ingelogd |
 | Ranglijst | `GET /scores/leaderboard?limit=10&level=1` | iedereen |
+| Overzicht alle spelers | `GET /players` | iedereen |
+| Totalen (spelers, potjes, coins, hoogste score) | `GET /players/stats` | iedereen |
 | Profiel andere speler | `GET /players/{id}`, `GET /players/{id}/scores` | iedereen |
 | Coinshop | `GET /shop/upgrades?category=boost\|perk\|character` | iedereen |
 | Add-ons kopen | `POST /shop/upgrades/{code}/buy` `{quantity}` | ingelogd |
@@ -86,6 +88,50 @@ Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-
 | Game: code intypen | `POST /game/join` `{code}` | iedereen |
 | Add-ons terugsturen naar spel | `GET /game/session` | game |
 | Unreal stuurt eindscore | `POST /game/session/finish` `{score, coins_collected, golden_coins_collected, duration_seconds, level}` | game |
+
+## Toevoegen, aanpassen en verwijderen
+
+Alles staat in de database (`sppr.db`) en is via de API te beheren.
+
+### Wat elke speler zelf mag
+
+| Wat | Methode + pad |
+|---|---|
+| Eigen account verwijderen (met alle scores, coins en upgrades) | `DELETE /players/me` |
+| Eigen score verwijderen | `DELETE /players/me/scores/{score_id}` |
+| Upgrade uit eigen voorraad verwijderen (geen coins terug) | `DELETE /players/me/upgrades/{code}` |
+
+### Beheer (alleen admins)
+
+Iemand admin maken (die persoon moet al een account hebben):
+
+```powershell
+Software\Maak-Admin.cmd koen
+```
+
+`Maak-Admin.cmd koen --remove` haalt de rechten weg, `Maak-Admin.cmd --list` toont alle admins.
+Een admin kan daarna andere spelers admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
+
+| Wat | Methode + pad |
+|---|---|
+| Alle shop-items (ook verborgen) | `GET /admin/upgrades` |
+| Shop-item **toevoegen** | `POST /admin/upgrades` `{code, name, price, description?, category?, effect?, consumable?, max_quantity?}` |
+| Shop-item **aanpassen** (prijs, naam, effect, terug in shop met `active: true`) | `PATCH /admin/upgrades/{code}` |
+| Shop-item uit de shop halen (spelers houden het) | `DELETE /admin/upgrades/{code}` |
+| Shop-item helemaal **verwijderen** (ook bij spelers) | `DELETE /admin/upgrades/{code}?permanent=true` |
+| Alle spelers (met e-mail, coins, admin) | `GET /admin/players` |
+| Speler aanpassen (naam, e-mail, admin) | `PATCH /admin/players/{id}` |
+| Speler **verwijderen** | `DELETE /admin/players/{id}` |
+| Coins geven of afpakken | `POST /admin/players/{id}/coins` `{amount: 100}` of `{amount: -50}` |
+| Upgrade geven / bekijken / weghalen | `POST` / `GET /admin/players/{id}/upgrades`, `DELETE /admin/players/{id}/upgrades/{code}` |
+| Score **toevoegen** (testen zonder game) | `POST /admin/players/{id}/scores` `{score, coins_collected?, level?, add_coins_to_balance?}` |
+| Score **verwijderen** | `DELETE /admin/scores/{score_id}` |
+
+In `clients/vue/api.js` zitten deze als `deleteMyAccount()`, `deleteMyScore(id)`, `deleteMyUpgrade(code)` en `admin.createUpgrade(...)`, `admin.deletePlayer(id)`, enz.
+
+Snel uitproberen: log in via `/docs` (knop **Authorize**) met een admin-account; alle beheer-endpoints staan onder **Beheer (admin)**.
+
+> Na een update van de API hoef je `sppr.db` niet te verwijderen: nieuwe kolommen worden bij het starten vanzelf toegevoegd.
 
 ## Afspraken
 
