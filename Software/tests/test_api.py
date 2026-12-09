@@ -1,278 +1,159 @@
-import json
 import os
-from pathlib import Path
-import subprocess
-import sys
+import tempfile
 
-from fastapi.testclient import TestClient
-import pytest
-from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db")
 
-from api import create_app
-from assign_owner import assign_players
-from conftest import authenticate
-from database import initialize_database, make_engine
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
 
 
-def add(client, username="Testspeler", score=0):
-    response = client.post("/players", json={"username": username, "score": score})
-    assert response.status_code == 201, response.text
-    assert response.headers["location"] == f"/players/{response.json()['id']}"
-    return response.json()
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
 
 
-def test_player_crud_and_leaderboard(client):
-    assert client.get("/").json()["status"] == "ok"
-    assert client.get("/players").json() == []
-    first = add(client, "  Alpha  ", 10)
-    second = add(client, "Beta", 80)
-    assert first["username"] == "Alpha"
-    path = f"/players/{first['id']}"
-    assert client.get(path).json() == first
-    assert len(client.get("/players").json()) == 2
-    assert [p["id"] for p in client.get("/leaderboard").json()] == [
-        second["id"],
-        first["id"],
-    ]
-    changed = client.patch(path, json={"username": "Alpha2"})
-    assert changed.status_code == 200
-    assert changed.json()["score"] == 10
-    changed = client.put(path, json={"username": "Alpha3", "score": 80})
-    assert changed.status_code == 200
-    assert changed.json() == {"id": first["id"], "username": "Alpha3", "score": 80}
-    assert [p["id"] for p in client.get("/leaderboard").json()] == [
-        first["id"],
-        second["id"],
-    ]
-    score_ids = [s["id"] for s in client.get(path + "/scores").json()]
-    deleted = client.delete(path)
-    assert deleted.status_code == 204 and deleted.content == b""
-    assert client.get(path).status_code == 404
-    for score_id in score_ids:
-        assert client.get(f"/scores/{score_id}").status_code == 404
-    # Een verwijderd id wordt niet opnieuw uitgegeven.
-    assert add(client, "Gamma")["id"] > second["id"]
+def register(client, name):
+    r = client.post("/auth/register", json={"username": name, "email": f"{name}@test.nl", "password": "geheim123"})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
-def test_scores_history_correction_and_delete(client):
-    player = add(client, score=20)
-    path = f"/players/{player['id']}"
-    initial_score = client.get(path + "/scores").json()[0]
-    added = client.post(path + "/scores", json={"score": 100})
-    assert added.status_code == 201
-    score_path = added.headers["location"]
-    assert client.get(score_path).json() == added.json()
-    assert added.json()["player_id"] == player["id"]
-    assert client.get(path).json()["score"] == 100
-    assert len(client.get("/scores").json()) == 2
-    assert client.patch(score_path, json={"score": 5}).status_code == 200
-    assert client.get(path).json()["score"] == 5
-    removed = client.delete(score_path)
-    assert removed.status_code == 204 and removed.content == b""
-    assert client.get(path).json()["score"] == 20
-    assert client.delete(f"/scores/{initial_score['id']}").status_code == 204
-    assert client.get(path).json()["score"] == 0
+def play(client, auth, score, coins, golden=0, use=None):
+    r = client.post("/game/sessions", json={"use_upgrades": use or []}, headers=auth)
+    assert r.status_code == 201, r.text
+    game = {"X-Game-Token": r.json()["game_token"]}
+    r = client.post("/game/session/finish", headers=game,
+                    json={"score": score, "coins_collected": coins, "golden_coins_collected": golden, "duration_seconds": 60})
+    assert r.status_code == 200, r.text
+    return r.json()
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        {},
-        {"username": ""},
-        {"username": "   "},
-        {"username": "x" * 51},
-        {"username": None},
-        {"username": 12},
-        {"username": "A", "id": 3},
-        {"username": "A", "score": -1},
-        {"username": "A", "score": 1.5},
-        {"username": "A", "score": True},
-        {"username": "A", "score": "100"},
-        {"username": "A", "score": 2147483648},
-        {"username": "A", "score": None},
-    ],
-)
-def test_invalid_player_input(client, body):
-    assert client.post("/players", json=body).status_code == 422
-    assert client.get("/players").json() == []
+def test_register_login_me(client):
+    register(client, "koen")
+    assert client.post("/auth/register", json={"username": "KOEN", "email": "x@y.nl", "password": "geheim123"}).status_code == 409
+    assert client.post("/auth/login", json={"username": "koen", "password": "fout"}).status_code == 401
+    r = client.post("/auth/login", json={"username": "koen@test.nl", "password": "geheim123"})
+    assert r.status_code == 200
+    auth = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    me = client.get("/players/me", headers=auth).json()
+    assert me["username"] == "koen" and me["coins"] == 0
+    assert client.get("/players/me").status_code == 401
 
 
-@pytest.mark.parametrize(
-    "body", [{"username": None}, {"score": None}, {"score": -2}, {"id": 9}]
-)
-def test_invalid_patch_does_not_change_data(client, body):
-    player = add(client, score=40)
-    path = f"/players/{player['id']}"
-    assert client.patch(path, json=body).status_code == 422
-    assert client.get(path).json() == player
+def test_game_flow_scores_and_coins(client):
+    auth = register(client, "jarno")
+    r = client.post("/game/sessions", json={}, headers=auth).json()
+    game = {"X-Game-Token": r["game_token"]}
+    s = client.get("/game/session", headers=game).json()
+    assert s["username"] == "jarno" and s["status"] == "started"
+
+    res = client.post("/game/session/finish", headers=game,
+                      json={"score": 150, "coins_collected": 60, "golden_coins_collected": 5}).json()
+    assert res["coins_balance"] == 60 and res["new_highscore"] is True
+    # tweede keer insturen mag niet
+    assert client.post("/game/session/finish", headers=game, json={"score": 999, "coins_collected": 1}).status_code == 409
+
+    play(client, auth, 80, 40)
+    assert client.get("/players/me/coins", headers=auth).json() == {"coins": 100, "total_coins_collected": 100}
+    scores = client.get("/players/me/scores", headers=auth).json()
+    assert [x["score"] for x in scores] == [80, 150]
+    hist = client.get("/players/me/coins/history", headers=auth).json()
+    assert [h["amount"] for h in hist] == [40, 60]
 
 
-def test_empty_patch_put_required_fields_and_duplicates(client):
-    player = add(client, "Straße", 30)
-    path = f"/players/{player['id']}"
-    assert client.post("/players", json={"username": " STRASSE "}).status_code == 409
-    other = add(client, "Other", 10)
-    assert (
-        client.patch(
-            f"/players/{other['id']}", json={"username": "straße", "score": 90}
-        ).status_code
-        == 409
-    )
-    assert client.get(f"/players/{other['id']}").json() == other
-    assert len(client.get(f"/players/{other['id']}/scores").json()) == 1
-    assert client.patch(path, json={}).status_code == 400
-    assert client.put(path, json={"username": "Name"}).status_code == 422
-    assert client.get(path).json() == player
+def test_invalid_scores_rejected(client):
+    auth = register(client, "cheater")
+    game = {"X-Game-Token": client.post("/game/sessions", json={}, headers=auth).json()["game_token"]}
+    assert client.post("/game/session/finish", headers=game, json={"score": -1, "coins_collected": 0}).status_code == 422
+    assert client.post("/game/session/finish", headers=game,
+                       json={"score": 10, "coins_collected": 1, "golden_coins_collected": 2}).status_code == 422
+    assert client.get("/game/session", headers={"X-Game-Token": "nep"}).status_code == 401
 
 
-@pytest.mark.parametrize(
-    "method,path,body",
-    [
-        ("get", "/players/999", None),
-        ("delete", "/players/999", None),
-        ("patch", "/players/999", {"score": 1}),
-        ("put", "/players/999", {"username": "A", "score": 1}),
-        ("get", "/players/999/scores", None),
-        ("post", "/players/999/scores", {"score": 1}),
-        ("get", "/scores/999", None),
-        ("patch", "/scores/999", {"score": 1}),
-        ("delete", "/scores/999", None),
-    ],
-)
-def test_missing_resources(client, method, path, body):
-    assert client.request(method, path, json=body).status_code == 404
+def test_shop_and_loadout(client):
+    auth = register(client, "jens")
+    shop = client.get("/shop/upgrades").json()
+    assert {u["code"] for u in shop} >= {"magnet", "golden_skin"}
+
+    assert client.post("/shop/upgrades/magnet/buy", json={}, headers=auth).status_code == 402
+    play(client, auth, 500, 400)
+
+    r = client.post("/shop/upgrades/magnet/buy", json={"quantity": 2}, headers=auth).json()
+    assert r["quantity_owned"] == 2 and r["coins_left"] == 300
+    assert client.post("/shop/upgrades/golden_skin/buy", json={}, headers=auth).json()["coins_left"] == 50
+    assert client.post("/shop/upgrades/golden_skin/buy", json={}, headers=auth).status_code == 409
+    assert client.post("/shop/upgrades/bestaatniet/buy", json={}, headers=auth).status_code == 404
+
+    # add-ons gaan mee naar de game, met effect-waarden; personage apart
+    assert client.put("/players/me/character", json={"code": "golden_skin"}, headers=auth).status_code == 200
+    start = client.post("/game/sessions", json={"use_upgrades": ["magnet"]}, headers=auth).json()
+    assert start["loadout"] == ["magnet"] and start["character"] == "golden_skin"
+    assert start["launch_url"].startswith("coincollector://start?token=")
+    sess = client.get("/game/session", headers={"X-Game-Token": start["game_token"]}).json()
+    assert sess["character"] == "golden_skin"
+    assert sess["upgrades"][0]["code"] == "magnet" and sess["upgrades"][0]["effect"]["radius"] > 0
+    mine = {u["upgrade"]["code"]: u["quantity"] for u in client.get("/players/me/upgrades", headers=auth).json()}
+    assert mine == {"magnet": 1, "golden_skin": 1}
+    assert client.post("/game/sessions", json={"use_upgrades": ["extra_time"]}, headers=auth).status_code == 409
 
 
-@pytest.mark.parametrize(
-    "value", ["abc", "0", "-1", "99999999999999999999999999999999"]
-)
-def test_invalid_ids(client, value):
-    assert client.get(f"/players/{value}").status_code == 422
-    assert client.get(f"/scores/{value}").status_code == 422
+def test_characters(client):
+    auth = register(client, "kiezer")
+    chars = {c["code"]: c for c in client.get("/players/me/characters", headers=auth).json()}
+    assert chars["default"]["owned"] and chars["default"]["selected"]
+    assert not chars["robot"]["owned"]
+    assert client.put("/players/me/character", json={"code": "robot"}, headers=auth).status_code == 403
+    assert client.put("/players/me/character", json={"code": "magnet"}, headers=auth).status_code == 404
+    assert {u["category"] for u in client.get("/shop/upgrades?category=perk").json()} == {"perk"}
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        {},
-        {"score": -1},
-        {"score": False},
-        {"score": "5"},
-        {"score": 0.5},
-        {"score": None},
-        {"score": 3, "player_id": 999},
-    ],
-)
-def test_invalid_score_input(client, body):
-    player = add(client)
-    assert client.post(f"/players/{player['id']}/scores", json=body).status_code == 422
-    score_id = client.get("/scores").json()[0]["id"]
-    assert client.patch(f"/scores/{score_id}", json=body).status_code == 422
+def test_join_code_and_status_polling(client):
+    auth = register(client, "joiner")
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    sid = start["session_id"]
+    assert client.get(f"/game/sessions/{sid}", headers=auth).json()["status"] == "started"
+
+    # game: speler typt de code in (kleine letters mag)
+    joined = client.post("/game/join", json={"code": start["join_code"].lower()}).json()
+    assert joined["username"] == "joiner"
+    game = {"X-Game-Token": joined["game_token"]}
+    assert client.post("/game/join", json={"code": start["join_code"]}).status_code == 404  # maar 1x bruikbaar
+
+    client.post("/game/session/finish", headers=game, json={"score": 321, "coins_collected": 7, "level": 2})
+    st = client.get(f"/game/sessions/{sid}", headers=auth).json()
+    assert st["status"] == "finished" and st["score"]["score"] == 321 and st["score"]["level"] == 2
+
+    other = register(client, "nieuwsgierig")
+    assert client.get(f"/game/sessions/{sid}", headers=other).status_code == 404
+
+    lvl2 = client.get("/scores/leaderboard?level=2").json()
+    assert [e["username"] for e in lvl2] == ["joiner"]
 
 
-def test_import_restart_and_no_resurrection(tmp_path):
-    seed = tmp_path / "players.json"
-    original = [{"id": 12, "username": "Existing", "score": 60}]
-    seed.write_text(json.dumps(original), encoding="utf-8")
-    db = tmp_path / "persistent.db"
-    with TestClient(create_app(db, seed)) as client:
-        assert client.get("/players").json() == original
-        authenticate(client)
-        with client.app.state.session_factory() as session:
-            assign_players(session, "Tester", player_id=12)
-        assert client.patch("/players/12", json={"score": 90}).status_code == 200
-    # Nieuwe app en nieuwe verbindingen: de wijziging staat echt op schijf.
-    with TestClient(create_app(db, seed)) as client:
-        authenticate(client)
-        assert client.get("/players/12").json()["score"] == 90
-        assert len(client.get("/players/12/scores").json()) == 2
-        assert client.delete("/players/12").status_code == 204
-    with TestClient(create_app(db, seed)) as client:
-        assert client.get("/players").json() == []
-        assert client.get("/scores").json() == []
-    assert json.loads(seed.read_text(encoding="utf-8")) == original
+def test_leaderboard_dashboard_profile(client):
+    a = register(client, "abdul")
+    play(client, a, 9000, 10)
+    play(client, a, 100, 10)
+    board = client.get("/scores/leaderboard?limit=3").json()
+    assert board[0]["username"] == "abdul" and board[0]["best_score"] == 9000 and board[0]["rank"] == 1
+    assert len({e["player_id"] for e in board}) == len(board)  # één regel per speler
+
+    dash = client.get("/players/me/dashboard", headers=a).json()
+    assert dash["best_score"] == 9000 and dash["games_played"] == 2 and dash["rank"] == 1
+    pid = dash["player"]["id"]
+    prof = client.get(f"/players/{pid}").json()
+    assert prof["best_score"] == 9000 and "email" not in prof
+    assert len(client.get(f"/players/{pid}/scores").json()) == 2
+    assert client.get("/players/99999").status_code == 404
 
 
-def test_invalid_import_is_atomic_and_can_be_fixed(tmp_path):
-    seed = tmp_path / "broken.json"
-    seed.write_text(
-        '[{"id": 1, "username": "A", "score": 10}, {"id": 2, "username": "a", "score": 30}]'
-    )
-    engine = make_engine(tmp_path / "test.db")
-    try:
-        with pytest.raises(ValueError, match="Dubbele"):
-            initialize_database(engine, seed)
-        with engine.connect() as connection:
-            assert connection.scalar(text("SELECT COUNT(*) FROM players")) == 0
-            assert connection.scalar(text("SELECT COUNT(*) FROM app_metadata")) == 0
-        seed.write_text('[{"id": 1, "username": "A", "score": 10}]')
-        initialize_database(engine, seed)
-        with engine.connect() as connection:
-            assert connection.scalar(text("SELECT COUNT(*) FROM players")) == 1
-    finally:
-        engine.dispose()
-
-
-def test_database_enforces_foreign_keys_and_score_constraints(tmp_path):
-    engine = make_engine(tmp_path / "test.db")
-    try:
-        initialize_database(engine, None)
-        with engine.begin() as connection:
-            connection.execute(
-                text(
-                    "INSERT INTO players (id, username, username_key) VALUES (1, 'A', 'a')"
-                )
-            )
-        for player_id, score in [(999, 10), (1, -1), (1, 2.5)]:
-            with pytest.raises(IntegrityError), engine.begin() as connection:
-                connection.execute(
-                    text("INSERT INTO scores (player_id, score) VALUES (:id, :score)"),
-                    {"id": player_id, "score": score},
-                )
-        with engine.begin() as connection:
-            connection.execute(
-                text("INSERT INTO scores (player_id, score) VALUES (1, 10)")
-            )
-            connection.execute(text("DELETE FROM players WHERE id = 1"))
-            assert connection.scalar(text("SELECT COUNT(*) FROM scores")) == 0
-    finally:
-        engine.dispose()
-
-
-def test_console_from_other_directory_and_persistence(tmp_path):
-    project = Path(__file__).resolve().parents[1]
-    db = tmp_path / "console.db"
-    env = dict(os.environ, PLAYER_DATABASE=str(db), PYTHONIOENCODING="utf-8")
-    # Ongeldig menu, lege naam, geldig toevoegen, dubbel, zoeken, ongeldige score,
-    # corrigeren, tonen en afsluiten. De console mag nergens crashen.
-    commands = "x\n1\n   \n1\nConsoleTest\n1\nconsoletest\n3\nConsoleTest\n4\nConsoleTest\nabc\n-1\n77\n2\n5\n6\n"
-    result = subprocess.run(
-        [sys.executable, str(project / "main.py")],
-        input=commands,
-        text=True,
-        capture_output=True,
-        cwd=tmp_path,
-        env=env,
-        timeout=30,
-        encoding="utf-8",
-    )
-    assert result.returncode == 0, result.stderr
-    assert "Ongeldige keuze" in result.stdout
-    assert "Deze username bestaat al" in result.stdout
-    assert "Score aangepast naar 77" in result.stdout
-    with TestClient(create_app(db, None)) as client:
-        player = next(
-            p for p in client.get("/players").json() if p["username"] == "ConsoleTest"
-        )
-        assert player["score"] == 77
-
-
-def test_swagger_and_openapi(client):
-    assert client.get("/docs").status_code == 200
-    schema = client.get("/openapi.json").json()
-    paths = schema["paths"]
-    assert set(paths["/players/{player_id}"]) == {"get", "put", "patch", "delete"}
-    assert set(paths["/players/{player_id}/scores"]) == {"get", "post"}
-    assert "requestBody" in paths["/players"]["post"]
-    assert "201" in paths["/players"]["post"]["responses"]
+def test_update_account_and_logout(client):
+    auth = register(client, "wijzig")
+    assert client.patch("/players/me", json={"password": "nieuw123"}, headers=auth).status_code == 400
+    assert client.patch("/players/me", json={"password": "nieuw123", "current_password": "geheim123"}, headers=auth).status_code == 200
+    assert client.post("/auth/login", json={"username": "wijzig", "password": "nieuw123"}).status_code == 200
+    assert client.post("/auth/logout", headers=auth).status_code == 204
+    assert client.get("/players/me", headers=auth).status_code == 401

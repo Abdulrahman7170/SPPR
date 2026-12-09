@@ -1,148 +1,75 @@
-# Player Leaderboard
+# SPPR Coin Collector – Backend (FastAPI)
 
-Python-app voor spelers, scores en een ranglijst. Er is geen spel gekoppeld:
-je voert de scores zelf in. De console en FastAPI gebruiken dezelfde SQLite-database.
+De API tussen de Unreal-game (Jarno) en de Vue-website (Jens & Abdulrahman).
+Slaat spelers, scores, coins, gekochte upgrades en personages op, en start potjes vanaf de website.
 
-De technische onderdelen van sprint 1 t/m 8 zijn uitgewerkt volgens het
-[Trello-bord](https://trello.com/b/IEi2Nb14/sppr-fd-sd24). De controles door een
-klasgenoot en het zelf kunnen uitleggen van de code blijven nog door jou te doen.
+**Hoe alles aan elkaar knoopt, per teamlid: [docs/KOPPELING.md](docs/KOPPELING.md)**
 
 ## Starten
 
-Open deze projectmap in VS Code en voer in de terminal uit:
-
 ```powershell
-python run.py
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
 
-Python 3.10 of nieuwer is nodig; getest met Python 3.14. De starter maakt zo nodig
-een eigen `.venv` en installeert pakketten. De eerste keer is internet nodig.
+- API: http://localhost:8000
+- Interactieve documentatie (alles uitproberen in de browser): http://localhost:8000/docs
+- De database (`sppr.db`, SQLite) en de shop-items worden bij de eerste start vanzelf gemaakt.
+- Tests: `pytest`
+- Database-structuur veranderd na een update? Verwijder `sppr.db`, dan wordt hij opnieuw gemaakt.
 
-- [Swagger](http://127.0.0.1:8000/docs): API proberen.
-- [ReDoc](http://127.0.0.1:8000/redoc): API-reference lezen.
-- [Status](http://127.0.0.1:8000/): controleren of de server draait.
+> Zet de projectmap op een kort pad (bv. `C:\dev\sppr-api`). Op heel lange Windows-paden kan SQLAlchemy niet laden.
 
-Stop met Ctrl+C. Is 8000 bezet, open de al draaiende app of gebruik
-`python run.py --port 8001` en bezoek dan poort 8001.
-Voor automatisch herladen tijdens programmeren: `python run.py --reload`.
-Dubbelklikken op `Start-API.cmd` kan ook.
+## Mappen
 
-Het lokale consolemenu start je met `python main.py` of `Start-Console.cmd`.
-
-## Eerste keer gebruiken
-
-1. Maak in Swagger via **POST /auth/register** een account met een eigen
-   wachtwoord van 10 tot 128 tekens.
-2. Klik op **Authorize**, vul die accountnaam en dat wachtwoord in, laat
-   client_id en client_secret leeg en sluit het venster.
-3. Controleer **GET /auth/me**. Maak daarna een eigen speler via **POST /players**.
-
-Lezen is openbaar. Voor toevoegen moet je inloggen; wijzigen en verwijderen
-mag alleen bij je eigen spelers en hun scores. Het token verloopt na één uur.
-Een account kan meerdere spelers beheren. Scores zijn gehele getallen vanaf 0.
-
-De volledige oefening staat in **[De API gebruiken](docs/GEBRUIKEN.md)**.
-Daarin staan ook voorbeelden, verwachte antwoorden en uitleg van foutmeldingen.
-
-## Oude spelers en gegevens
-
-`players.db` naast de code bevat de actuele gegevens. `players.json` is alleen
-een eenmalige importbron; verwijderde spelers komen niet bij elke start terug.
-De laatst toegevoegde score is actueel; de geschiedenis blijft bewaard.
-Identieke PUT-verzoeken maken geen dubbele scoregeschiedenis.
-
-Oude spelers hebben nog geen eigenaar. Registreer eerst een eigen account en
-koppel ze lokaal (vervang MijnAccount door je accountnaam):
-
-```powershell
-python assign_owner.py --user MijnAccount --all-unowned
-```
-
-Voor één speler: `python assign_owner.py --user MijnAccount --player-id 1`.
-Dit neemt geen speler van een ander account over. Het consolemenu is lokaal
-beheer en maakt spelers zonder eigenaar aan; die kun je op dezelfde manier koppelen.
-
-De database staat los van Git. Voor een back-up stop je console en API en kopieer
-je het databasebestand. De oefenhandleiding gebruikt een aparte database via
-`PLAYER_DATABASE`, zodat je zelf kunt testen met eigen oefengegevens.
-
-## Tests uitvoeren
-
-In Swagger: log in met een willekeurig account, open **Tests > POST /tests/run**,
-klik op **Try it out > Execute**. Na maximaal 2 minuten zie je `passed`, de exitcode
-en de testuitvoer. Er kan per serverproces maar een testuitvoering tegelijk lopen.
-Installeer vooraf de testpakketten met `python -m pip install -r requirements-dev.txt`.
-
-Dubbelklik op **Start-Tests.cmd** om alle tests te starten. Het venster blijft
-open en de uitslag wordt met datum en Git-commit opgeslagen in `testresultaat.txt`.
-Dat bestand wordt bij elke uitvoering vervangen. Je kunt het aan je docent laten
-zien. De tests gebruiken tijdelijke databases; de API hoeft niet te draaien.
-De eerste keer worden ontbrekende testpakketten automatisch geinstalleerd.
-Via de terminal kan hetzelfde met `python run_tests.py`.
-
-Installeer de testpakketten eenmaal en voer daarna alle tests achter elkaar uit:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Op Linux/macOS gebruik je `.venv/bin/python`. De tests maken tijdelijke databases
-en veranderen de eigen spelers niet. Resultaten, gevonden fouten en de keuze
-van tests staan in **[TESTVERSLAG.md](TESTVERSLAG.md)**.
-
-## Documentatie en bestanden
-
-Voor een code-review kun je deze volgorde aanhouden:
-
-1. `api.py`: start de API en koppelt de routes.
-2. `routers/players.py`: ontvangt een verzoek en controleert wie iets mag wijzigen.
-3. `schemas.py`: bepaalt welke invoer en antwoorden zijn toegestaan.
-4. `service.py`: voert de acties op spelers en scores uit.
-5. `models.py` en `database.py`: beschrijven de tabellen en regelen de opslag.
-6. `routers/auth.py`, `auth_service.py` en `security.py`: regelen inloggen en tokens.
-7. `tests/`: laat zien welk gedrag automatisch wordt gecontroleerd.
-
-Een voorbeeld om te volgen is **POST /players**: FastAPI controleert de invoer
-met `PlayerCreate` en haalt via `CurrentUser` de ingelogde gebruiker op.
-De route roept `service.create_player` aan, die de speler met een eigenaar
-opslaat. `PlayerRead` bepaalt welke velden in het antwoord terugkomen.
-
-Beide reviewers vullen afzonderlijk [het reviewformulier](docs/KLASGENOOT.md)
-in. Bekijk naast de code ook het gedrag in Swagger.
-
-| Bestand | Waarvoor? |
+| Map | Wat |
 |---|---|
-| [docs/GEBRUIKEN.md](docs/GEBRUIKEN.md) | Zelfstandig registreren, inloggen en CRUD proberen |
-| [API_CONTRACT.md](API_CONTRACT.md) | Endpoints, velden, rechten, statuscodes en voorbeelden |
-| [openapi.json](openapi.json) | Machineleesbaar contract, ook te importeren in API-tools |
-| [docs/KLASGENOOT.md](docs/KLASGENOOT.md) | Echte gebruiks- en foutcontrole laten vastleggen |
-| [ONTWERP.md](ONTWERP.md) | Keuzes voor structuur, database en beveiliging |
-| `api.py`, `routers/` | App en HTTP-routes |
-| `service.py`, `auth_service.py` | Spelers-, score- en accountlogica |
-| `models.py`, `database.py` | Tabellen, relaties, opslag en migratie |
-| `schemas.py`, `responses.py` | Invoercontrole en API-contract |
-| `errors.py` | JSON-foutafhandeling |
-| `security.py`, `dependencies.py` | Hashes, toegangstokens en huidige gebruiker |
-| `main.py` | Consolemenu |
+| `app/` | De API zelf (`routers/` = endpoints, `models.py` = database, `seed.py` = shop-items + effecten) |
+| `clients/vue/api.js` | Kant-en-klare functies voor de Vue-website |
+| `tools/register-protocol.ps1` | Laat `coincollector://` links de game openen |
+| `docs/KOPPELING.md` | Uitleg voor game en website |
+| `tests/` | Automatische tests |
 
-Na een wijziging aan de API kun je `python export_openapi.py` uitvoeren.
-Met `python export_openapi.py --check` controleer je of de export nog klopt.
-De automatische contracttest controleert dat ook.
+## Endpoints
 
-## Adminaccount
+Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-Token: <game_token>`.
 
-Een admin mag alle spelers en scores wijzigen en verwijderen, ook die van andere
-accounts en spelers zonder eigenaar. Invoercontroles blijven gelden.
-Adminrechten worden alleen lokaal toegekend, nooit via registratie in Swagger.
+| Trello-kaart | Methode + pad | Wie mag |
+|---|---|---|
+| Account aanmaken | `POST /auth/register` `{username, email, password}` | iedereen |
+| Inloggen | `POST /auth/login` `{username, password}` (username mag ook e-mail zijn) | iedereen |
+| Uitloggen | `POST /auth/logout` | ingelogd |
+| Spelersgegevens / My account | `GET /players/me`, `PATCH /players/me` `{email?, password?, current_password?}` | ingelogd |
+| Dashboard | `GET /players/me/dashboard` | ingelogd |
+| Eerdere scores | `GET /players/me/scores?limit=20&offset=0` | ingelogd |
+| Coins | `GET /players/me/coins`, `GET /players/me/coins/history` | ingelogd |
+| My upgrades | `GET /players/me/upgrades` | ingelogd |
+| Personage kiezen | `GET /players/me/characters`, `PUT /players/me/character` `{code}` | ingelogd |
+| Ranglijst | `GET /scores/leaderboard?limit=10&level=1` | iedereen |
+| Profiel andere speler | `GET /players/{id}`, `GET /players/{id}/scores` | iedereen |
+| Coinshop | `GET /shop/upgrades?category=boost\|perk\|character` | iedereen |
+| Add-ons kopen | `POST /shop/upgrades/{code}/buy` `{quantity}` | ingelogd |
+| Game starten vanaf website | `POST /game/sessions` `{use_upgrades: ["magnet"]}` | ingelogd |
+| Website: is het potje klaar? | `GET /game/sessions/{id}` | ingelogd |
+| Game: code intypen | `POST /game/join` `{code}` | iedereen |
+| Add-ons terugsturen naar spel | `GET /game/session` | game |
+| Unreal stuurt eindscore | `POST /game/session/finish` `{score, coins_collected, golden_coins_collected, duration_seconds, level}` | game |
 
-Nieuw adminaccount (vraagt een wachtwoord zonder het te tonen):
+## Afspraken
 
-```powershell
-python manage_admin.py --user admin --create
-```
+- `score` rekent de game zelf uit (gouden munt = 10 punten). `coins_collected` = alle munten (ook gouden) en gaat op het saldo voor de shop.
+- Boosts en perks gaan 1 omlaag in voorraad zodra een potje start. Personages zijn permanent.
+- Een game-sessie accepteert één eindscore en verloopt na 2 uur. De code van 6 tekens werkt één keer.
+- Foutmeldingen staan in `detail` (Nederlands). 401 niet ingelogd, 402 niet genoeg coins, 403 niet gekocht, 409 al in gebruik of al afgerond.
 
-Bestaand account admin maken: `python manage_admin.py --user MijnAccount`.
-Intrekken: `python manage_admin.py --user MijnAccount --revoke`.
-Log vervolgens in via Authorize zoals bij elk ander account. Bestaande accounts
-blijven gewone gebruikers. Herstart de API na het bijwerken van de code.
+### Instellingen (omgevingsvariabelen, optioneel)
+
+| Variabele | Standaard | Wat |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./sppr.db` | Andere database, bv. MySQL |
+| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | Adressen van de Vue-site |
+| `ACCESS_TOKEN_HOURS` | `168` | Hoe lang je ingelogd blijft |
+| `GAME_SESSION_MINUTES` | `120` | Hoe lang een gestart potje geldig is |
+| `GAME_PROTOCOL` | `coincollector` | Naam van de link die de game opent |
