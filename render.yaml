@@ -1,0 +1,18 @@
+# Render Blueprint: zet de SPPR API online (https://render.com).
+# De database-link (DATABASE_URL) vul je zelf in bij Render > sppr-api > Environment.
+services:
+  - type: web
+    name: sppr-api
+    runtime: python
+    plan: free
+    rootDir: Software
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,http://localhost:8080,http://127.0.0.1:5173

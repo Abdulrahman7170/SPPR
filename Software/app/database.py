@@ -6,8 +6,11 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app import config
 
-_connect_args = {"check_same_thread": False} if config.DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(config.DATABASE_URL, connect_args=_connect_args)
+if config.DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(config.DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    # online database: controleer verbindingen voor gebruik (Neon sluit stille verbindingen)
+    engine = create_engine(config.DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
@@ -30,7 +33,8 @@ def upgrade_schema() -> None:
                 col_type = col.type.compile(dialect=engine.dialect)
                 default = getattr(col.default, "arg", None)
                 if isinstance(default, bool):
-                    default_sql = f" NOT NULL DEFAULT {int(default)}"
+                    value = ("TRUE" if default else "FALSE") if engine.dialect.name == "postgresql" else int(default)
+                    default_sql = f" NOT NULL DEFAULT {value}"
                 elif isinstance(default, (int, float)):
                     default_sql = f" NOT NULL DEFAULT {default}"
                 elif isinstance(default, str):
