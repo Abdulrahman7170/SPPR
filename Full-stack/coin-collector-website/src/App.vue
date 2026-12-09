@@ -1,68 +1,52 @@
+<script setup>
+import { ref, watch, computed } from "vue";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+
+const route = useRoute();
+const router = useRouter();
+
+// Checkt of de token er nog is
+const ingelogd = ref(localStorage.getItem("token") != null);
+
+// menu verbergen op de login en register pagina
+const menuTonen = computed(() => {
+  return route.path != "/login" && route.path != "/register";
+});
+
+watch(
+  () => route.path,
+  () => {
+    ingelogd.value = localStorage.getItem("token") != null;
+  }
+);
+
+async function uitloggen() {
+  const token = localStorage.getItem("token");
+
+  // API aangeven dat de token weg moet
+  await fetch("http://127.0.0.1:8000/auth/logout", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token },
+  });
+
+  // token weghalen
+  localStorage.removeItem("token");
+  ingelogd.value = false;
+  router.push("/login");
+}
+</script>
+
 <template>
   <div class="app">
-    <header>
-      <nav aria-label="Hoofdnavigatie">
-        <RouterLink to="/dashboard">Dashboard</RouterLink>
-        <RouterLink to="/coin-shop">Coin Shop</RouterLink>
-        <RouterLink to="/my-upgrades">My Upgrades</RouterLink>
-        <RouterLink to="/my-account">My Account</RouterLink>
-        <RouterLink to="/login">Login</RouterLink>
-        <RouterLink to="/register">Register</RouterLink>
-      </nav>
-    </header>
-
+    <nav v-if="menuTonen">
+      <RouterLink v-if="ingelogd" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink v-if="ingelogd" to="/coin-shop">Coin Shop</RouterLink>
+      <RouterLink v-if="ingelogd" to="/my-account">My account</RouterLink>
+      <RouterLink v-if="ingelogd" to="/my-upgrades">My upgrades</RouterLink>
+      <RouterLink v-if="!ingelogd" to="/login">Inloggen</RouterLink>
+      <RouterLink v-if="!ingelogd" to="/register">Registreren</RouterLink>
+      <a v-if="ingelogd" href="#" @click.prevent="uitloggen">Uitloggen</a>
+    </nav>
     <RouterView />
   </div>
 </template>
-
-<style>
-body {
-  margin: 0;
-  color: #222;
-  font-family: Arial, sans-serif;
-  line-height: 1.5;
-}
-
-.app {
-  margin: 0 auto;
-  max-width: 960px;
-  padding: 1rem;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-nav a {
-  color: #174ea6;
-}
-
-nav a.router-link-active {
-  font-weight: bold;
-}
-
-section {
-  margin-bottom: 1.5rem;
-}
-
-article {
-  margin-top: 1rem;
-}
-
-label,
-input {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-input {
-  max-width: 100%;
-}
-
-button {
-  margin-top: 0.5rem;
-}
-</style>
