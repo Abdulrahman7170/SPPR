@@ -1,25 +1,19 @@
+<script setup>
+import TotalPlayers from '../components/TotalPlayers.vue'
+import TotalCoins from '../components/TotalCoins.vue'
+import PlayerList from '../components/PlayerList.vue'
+import TopPlayers from '../components/TopPlayers.vue'
+import ScoreChart from '../components/ScoreChart.vue'
+</script>
+
 <template>
   <main>
-    <h1>Dashboard</h1>
+    <h1 >Dashboard</h1>
 
-    <section>
-      <h2>Totaal aantal spelers</h2>
-    </section>
-
-    <section>
-      <h2>Totaal aantal verzamelde coins</h2>
-    </section>
-
-    <section>
-      <h2>Overzicht van spelers</h2>
-    </section>
-
-    <section>
-      <h2>Top 10 beste spelers</h2>
-    </section>
-
-    <section>
-      <h2>Grafiek met spelersscores</h2>
-    </section>
+    <TotalPlayers />
+    <TotalCoins />
+    <PlayerList />
+    <TopPlayers />
+    <ScoreChart />
   </main>
 </template>

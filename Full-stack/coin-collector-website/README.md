@@ -31,6 +31,20 @@ npm install
 npm run dev
 ```
 
+### Tailwind CSS gebruiken
+
+Tailwind CSS v4 is aangesloten via de Vite-plugin. Gebruik utility classes direct in
+Vue-templates, bijvoorbeeld:
+
+```vue
+<button class="rounded-lg bg-purple-600 px-4 py-2 font-bold text-white hover:bg-purple-500">
+  Spelen
+</button>
+```
+
+De Tailwind-import staat in `src/assets/main.css`; bestaande globale stijlen staan
+in de base layer zodat Tailwind-utility classes deze kunnen overschrijven.
+
 ### Compile and Minify for Production
 
 ```sh
