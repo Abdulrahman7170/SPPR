@@ -33,51 +33,136 @@ async function uitloggen() {
   <div class="mx-auto max-w-[1000px] p-5 max-[600px]:p-3">
     <nav
       v-if="menuTonen"
-      class="mb-[30px] flex flex-wrap justify-center gap-[10px] rounded-2xl border border-[#3b1d8a] bg-[#130c24] p-3 shadow-[0_0_20px_#2a1359]"
+      class="navigation-bar"
+      aria-label="Hoofdnavigatie"
     >
       <RouterLink
         v-if="ingelogd"
         to="/dashboard"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
+        class="navigation-link"
+        active-class="navigation-link--active"
       >Dashboard</RouterLink>
       <RouterLink
         v-if="ingelogd"
         to="/coin-shop"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
+        class="navigation-link"
+        active-class="navigation-link--active"
       >Coin Shop</RouterLink>
       <RouterLink
         v-if="ingelogd"
-        to="/my-account"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
-      >My account</RouterLink>
+        to="/my-upgrades"
+        class="navigation-link"
+        active-class="navigation-link--active"
+      >My Upgrades</RouterLink>
       <RouterLink
         v-if="ingelogd"
-        to="/my-upgrades"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
-      >My upgrades</RouterLink>
+        to="/my-account"
+        class="navigation-link"
+        active-class="navigation-link--active"
+      >My Account</RouterLink>
       <RouterLink
         v-if="!ingelogd"
         to="/login"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
+        class="navigation-link"
+        active-class="navigation-link--active"
       >Inloggen</RouterLink>
       <RouterLink
         v-if="!ingelogd"
         to="/register"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
-        active-class="bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white shadow-[0_0_12px_#7c3aed]"
+        class="navigation-link"
+        active-class="navigation-link--active"
       >Registreren</RouterLink>
       <a
         v-if="ingelogd"
         href="#"
-        class="rounded-[10px] px-4 py-2 text-[#b9a8e0] no-underline transition duration-300 hover:bg-[#2a1359] hover:text-white"
+        class="navigation-link navigation-link--logout"
         @click.prevent="uitloggen"
       >Uitloggen</a>
     </nav>
     <RouterView />
   </div>
 </template>
+
+<style scoped>
+.navigation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  padding: 12px;
+  border: 1px solid #3b1d8a;
+  border-radius: 16px;
+  background: #130c24;
+  box-shadow: 0 0 20px #2a1359;
+}
+
+.navigation-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #b9a8e0;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.navigation-link:hover {
+  transform: translateY(-2px);
+  border-color: #5b21b6;
+  background: #2a1359;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.45);
+}
+
+.navigation-link:focus-visible {
+  outline: 3px solid #ddd6fe;
+  outline-offset: 2px;
+}
+
+.navigation-link--active {
+  border-color: #a855f7;
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  box-shadow: 0 0 12px #7c3aed;
+  color: #fff;
+}
+
+.navigation-link--logout {
+  margin-left: 4px;
+  border-color: #52204b;
+  color: #f1b6d9;
+}
+
+.navigation-link--logout:hover {
+  border-color: #a84464;
+  background: #4a1736;
+  box-shadow: 0 0 12px rgba(168, 68, 100, 0.45);
+  color: #fff;
+}
+
+@media (max-width: 620px) {
+  .navigation-bar {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .navigation-link {
+    flex: 1 1 calc(50% - 8px);
+    padding-inline: 10px;
+  }
+
+  .navigation-link--logout {
+    margin-left: 0;
+  }
+}
+</style>
