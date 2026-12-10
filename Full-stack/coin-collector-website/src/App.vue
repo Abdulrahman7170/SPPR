@@ -1,12 +1,13 @@
 <script setup>
 import { ref, watch, computed } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import * as api from "@/api";
 
 const route = useRoute();
 const router = useRouter();
 
 // Checkt of de token er nog is
-const ingelogd = ref(localStorage.getItem("token") != null);
+const ingelogd = ref(api.getToken() != null);
 
 // menu verbergen op de login en register pagina
 const menuTonen = computed(() => {
@@ -16,21 +17,13 @@ const menuTonen = computed(() => {
 watch(
   () => route.path,
   () => {
-    ingelogd.value = localStorage.getItem("token") != null;
+    ingelogd.value = api.getToken() != null;
   }
 );
 
 async function uitloggen() {
-  const token = localStorage.getItem("token");
-
-  // API aangeven dat de token weg moet
-  await fetch("http://127.0.0.1:8000/auth/logout", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token },
-  });
-
-  // token weghalen
-  localStorage.removeItem("token");
+  // API aangeven dat de token weg moet en token weghalen
+  await api.logout();
   ingelogd.value = false;
   router.push("/login");
 }

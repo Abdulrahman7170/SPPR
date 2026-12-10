@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import * as api from "@/api";
 
 const router = useRouter();
 
@@ -9,23 +10,11 @@ const password = ref("");
 const fout = ref("");
 
 async function inloggen() {
-  const response = await fetch("http://127.0.0.1:8000/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      username: username.value,
-      password: password.value,
-    }),
-  });
-
-  const data = await response.json();
-  console.log(data);
-
-  if (response.ok) {
-    localStorage.setItem("token", data.access_token);
+  try {
+    await api.login(username.value, password.value);
     router.push("/my-account");
-  } else {
-    fout.value = "Gebruikersnaam of wachtwoord klopt niet";
+  } catch (e) {
+    fout.value = e.message;
   }
 }
 </script>

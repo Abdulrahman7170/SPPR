@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import * as api from "@/api";
 
 const router = useRouter();
 
@@ -16,23 +17,11 @@ async function registreren() {
     return;
   }
 
-  const response = await fetch("http://127.0.0.1:8000/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      username: username.value,
-      email: email.value,
-      password: password.value,
-    }),
-  });
-
-  const data = await response.json();
-  console.log(data);
-
-  if (response.ok) {
-    router.push("/login");
-  } else {
-    fout.value = "Registreren is niet gelukt";
+  try {
+    await api.register(username.value, email.value, password.value);
+    router.push("/my-account"); // na registreren ben je meteen ingelogd
+  } catch (e) {
+    fout.value = e.message;
   }
 }
 </script>
