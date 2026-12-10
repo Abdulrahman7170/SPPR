@@ -1,0 +1,14 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "c:\\users\\jarno\\documents\\bewaren\\github\\sppr final year\\myproject\\intermediate\\build\\win64\\x64\\unrealgame\\shipping\\myproject\\module.myproject.cpp",
+        "ProvidedModule": "",
+        "PCH": "c:\\users\\jarno\\documents\\bewaren\\github\\sppr final year\\myproject\\intermediate\\build\\win64\\x64\\myproject\\shipping\\core\\sharedpch.core.project.valapi.valexpapi.cpp20.h.pch",
+        "Includes": [
+            "c:\\users\\jarno\\documents\\bewaren\\github\\sppr final year\\myproject\\intermediate\\build\\win64\\x64\\unrealgame\\shipping\\myproject\\definitions.myproject.h",
+            "c:\\users\\jarno\\documents\\bewaren\\github\\sppr final year\\myproject\\intermediate\\source\\myproject.cpp"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

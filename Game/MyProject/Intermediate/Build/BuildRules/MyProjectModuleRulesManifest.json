@@ -1,0 +1,10 @@
+{
+	"SourceFiles": [
+		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProject.Build.cs",
+		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProject.Target.cs",
+		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectClient.Target.cs",
+		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectEditor.Target.cs",
+		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectServer.Target.cs"
+	],
+	"EngineVersion": "5.8.2"
+}
