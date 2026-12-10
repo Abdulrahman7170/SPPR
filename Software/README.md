@@ -5,7 +5,28 @@ Slaat spelers, scores, coins, gekochte upgrades en personages op, en start potje
 
 **Hoe alles aan elkaar knoopt, per teamlid: [docs/KOPPELING.md](docs/KOPPELING.md)**
 
+## Online (voor het hele team) ✅
+
+De API draait online met één gedeelde database. **Game en website gebruiken dit adres** (`clients/vue/api.js` staat er standaard op):
+
+- API: **https://sppr-api.onrender.com**
+- Alles uitproberen: **https://sppr-api.onrender.com/docs**
+
+Goed om te weten:
+
+- Gratis versie: na 15 minuten niks doen valt hij in slaap. Het eerste verzoek daarna duurt ~30-50 seconden, daarna is hij snel.
+- Elke merge naar `main` zet de nieuwe versie vanzelf online (Render, `render.yaml` in de hoofdmap).
+- De database staat bij Neon (PostgreSQL). De link staat als `DATABASE_URL` bij Render > sppr-api > Environment, niet in git.
+- Beheer (Render/Neon-accounts): Koen.
+
+Zelf lokaal een API draaien (bv. om endpoints te bouwen) kan nog steeds, zie hieronder. Laat de website dan naar je eigen API wijzen met
+`Full-stack/coin-collector-website/.env.local`: `VITE_API_URL=http://localhost:8000`.
+
 ## Starten
+
+Dubbelklik op **`Start-API.cmd`**. De eerste keer maakt hij zelf `.venv` aan en installeert hij alles.
+
+Of handmatig:
 
 ```powershell
 python -m venv .venv
@@ -21,6 +42,32 @@ uvicorn app.main:app --reload
 - Database-structuur veranderd na een update? Verwijder `sppr.db`, dan wordt hij opnieuw gemaakt.
 
 > Zet de projectmap op een kort pad (bv. `C:\dev\sppr-api`). Op heel lange Windows-paden kan SQLAlchemy niet laden.
+
+## De database (`sppr.db`)
+
+**`sppr.db` staat bewust niet op GitHub** (`*.db` staat in `.gitignore`):
+
+- De API maakt hem bij de eerste start vanzelf aan, met de shop-items erin. Je hebt dus geen bestand van iemand anders nodig.
+- Een database kan git niet samenvoegen: als iedereen hem commit, krijg je bij elke pull conflicten.
+- Er staan wachtwoord-hashes en login-tokens in. Die horen niet online.
+
+**Gevolg: iedereen heeft zijn eigen database.** Een account, score of coins die jij aanmaakt, bestaat niet bij een teamgenoot. Voor bouwen en testen is dat het handigst: je kunt niets van een ander kapotmaken.
+
+### Met het hele team één database gebruiken
+
+Wil je dezelfde accounts en scores zien (bv. om samen te testen of bij de presentatie)? Laat dan **één pc** de API draaien en verbind de rest daarmee:
+
+1. Op de pc met de API: dubbelklik op **`Start-API-Gedeeld.cmd`**. Hij laat het IP-adres van die pc zien (bv. `192.168.1.23`).
+   Vraagt Windows of Python toegang tot het netwerk mag? Kies **Toestaan** (privénetwerk).
+2. Website (op elke andere pc): zet in `Full-stack/coin-collector-website/.env`:
+   ```
+   VITE_API_URL=http://192.168.1.23:8000
+   ```
+   en herstart `npm run dev`.
+3. Game: gebruik `http://192.168.1.23:8000` in plaats van `http://localhost:8000`.
+4. Docs openen vanaf een andere pc: `http://192.168.1.23:8000/docs`.
+
+Alle pc's moeten op hetzelfde netwerk zitten (bv. hetzelfde wifi). Op schoolwifi kan dit geblokkeerd zijn; gebruik dan een hotspot of laat alles op één pc draaien.
 
 ## Mappen
 
@@ -48,6 +95,8 @@ Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-
 | My upgrades | `GET /players/me/upgrades` | ingelogd |
 | Personage kiezen | `GET /players/me/characters`, `PUT /players/me/character` `{code}` | ingelogd |
 | Ranglijst | `GET /scores/leaderboard?limit=10&level=1` | iedereen |
+| Overzicht alle spelers | `GET /players` | iedereen |
+| Totalen (spelers, potjes, coins, hoogste score) | `GET /players/stats` | iedereen |
 | Profiel andere speler | `GET /players/{id}`, `GET /players/{id}/scores` | iedereen |
 | Coinshop | `GET /shop/upgrades?category=boost\|perk\|character` | iedereen |
 | Add-ons kopen | `POST /shop/upgrades/{code}/buy` `{quantity}` | ingelogd |
@@ -56,6 +105,54 @@ Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-
 | Game: code intypen | `POST /game/join` `{code}` | iedereen |
 | Add-ons terugsturen naar spel | `GET /game/session` | game |
 | Unreal stuurt eindscore | `POST /game/session/finish` `{score, coins_collected, golden_coins_collected, duration_seconds, level}` | game |
+
+## Toevoegen, aanpassen en verwijderen
+
+Alles staat in de database (`sppr.db`) en is via de API te beheren.
+
+### Wat elke speler zelf mag
+
+| Wat | Methode + pad |
+|---|---|
+| Eigen account verwijderen (met alle scores, coins en upgrades) | `DELETE /players/me` |
+| Eigen score verwijderen | `DELETE /players/me/scores/{score_id}` |
+| Upgrade uit eigen voorraad verwijderen (geen coins terug) | `DELETE /players/me/upgrades/{code}` |
+
+### Beheer (alleen admins)
+
+**Online (https://sppr-api.onrender.com):** wie zich registreert of inlogt met een naam uit `ADMIN_USERNAMES`
+wordt vanzelf admin. Die lijst staat bij Render > sppr-api > Environment (nu: `koen,jarno,jens,abdulrahman`, hoofdletters maken niet uit).
+Iemand toevoegen: zet de naam erbij en klik op *Save*. Een admin kan ook anderen admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
+
+**Lokaal** (eigen `sppr.db`), de persoon moet al een account hebben:
+
+```powershell
+Software\Maak-Admin.cmd koen
+```
+
+`Maak-Admin.cmd koen --remove` haalt de rechten weg, `Maak-Admin.cmd --list` toont alle admins.
+Een admin kan daarna andere spelers admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
+
+| Wat | Methode + pad |
+|---|---|
+| Alle shop-items (ook verborgen) | `GET /admin/upgrades` |
+| Shop-item **toevoegen** | `POST /admin/upgrades` `{code, name, price, description?, category?, effect?, consumable?, max_quantity?}` |
+| Shop-item **aanpassen** (prijs, naam, effect, terug in shop met `active: true`) | `PATCH /admin/upgrades/{code}` |
+| Shop-item uit de shop halen (spelers houden het) | `DELETE /admin/upgrades/{code}` |
+| Shop-item helemaal **verwijderen** (ook bij spelers) | `DELETE /admin/upgrades/{code}?permanent=true` |
+| Alle spelers (met e-mail, coins, admin) | `GET /admin/players` |
+| Speler aanpassen (naam, e-mail, admin) | `PATCH /admin/players/{id}` |
+| Speler **verwijderen** | `DELETE /admin/players/{id}` |
+| Coins geven of afpakken | `POST /admin/players/{id}/coins` `{amount: 100}` of `{amount: -50}` |
+| Upgrade geven / bekijken / weghalen | `POST` / `GET /admin/players/{id}/upgrades`, `DELETE /admin/players/{id}/upgrades/{code}` |
+| Score **toevoegen** (testen zonder game) | `POST /admin/players/{id}/scores` `{score, coins_collected?, level?, add_coins_to_balance?}` |
+| Score **verwijderen** | `DELETE /admin/scores/{score_id}` |
+
+In `clients/vue/api.js` zitten deze als `deleteMyAccount()`, `deleteMyScore(id)`, `deleteMyUpgrade(code)` en `admin.createUpgrade(...)`, `admin.deletePlayer(id)`, enz.
+
+Snel uitproberen: log in via `/docs` (knop **Authorize**) met een admin-account; alle beheer-endpoints staan onder **Beheer (admin)**.
+
+> Na een update van de API hoef je `sppr.db` niet te verwijderen: nieuwe kolommen worden bij het starten vanzelf toegevoegd.
 
 ## Afspraken
 

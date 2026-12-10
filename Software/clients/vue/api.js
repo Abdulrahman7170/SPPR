@@ -2,7 +2,9 @@
 // Kopieer dit bestand naar src/api.js in het Vue-project.
 // Gebruik: import * as api from "@/api";  await api.login("koen", "geheim123");
 
-export const API_URL = import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
+// Standaard de online API (gedeelde database). Lokaal testen met je eigen API:
+// zet in .env.local: VITE_API_URL=http://localhost:8000
+export const API_URL = import.meta.env?.VITE_API_URL ?? "https://sppr-api.onrender.com";
 
 const TOKEN_KEY = "sppr_token";
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -23,7 +25,12 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     // FastAPI geeft { detail: "tekst" } of bij validatiefouten { detail: [ ... ] }
-    const msg = typeof data?.detail === "string" ? data.detail : "Ongeldige invoer";
+    const msg =
+      typeof data?.detail === "string"
+        ? data.detail
+        : Array.isArray(data?.detail)
+          ? "Ongeldige invoer: " + data.detail.map((d) => d.loc?.at(-1) ?? "").filter(Boolean).join(", ")
+          : `Er ging iets mis (${res.status})`;
     const err = new Error(msg);
     err.status = res.status;
     err.data = data;
@@ -57,6 +64,8 @@ export const getDashboard = () => request("/players/me/dashboard");
 export const getMyScores = (limit = 20, offset = 0) => request(`/players/me/scores?limit=${limit}&offset=${offset}`);
 export const getLeaderboard = (limit = 10, level = null) =>
   request(`/scores/leaderboard?limit=${limit}${level ? `&level=${level}` : ""}`, { auth: false });
+export const getPlayers = () => request("/players", { auth: false }); // overzicht alle spelers
+export const getStats = () => request("/players/stats", { auth: false }); // totalen voor dashboard
 export const getPlayer = (id) => request(`/players/${id}`, { auth: false });
 export const getPlayerScores = (id) => request(`/players/${id}/scores`, { auth: false });
 
@@ -74,6 +83,38 @@ export const getMyUpgrades = () => request("/players/me/upgrades");
 // ---------- Personage kiezen ----------
 export const getCharacters = () => request("/players/me/characters");
 export const selectCharacter = (code) => request("/players/me/character", { method: "PUT", body: { code } });
+
+// ---------- Eigen gegevens verwijderen ----------
+export async function deleteMyAccount() {
+  await request("/players/me", { method: "DELETE" });
+  localStorage.removeItem(TOKEN_KEY);
+}
+export const deleteMyScore = (scoreId) => request(`/players/me/scores/${scoreId}`, { method: "DELETE" });
+export const deleteMyUpgrade = (code) => request(`/players/me/upgrades/${code}`, { method: "DELETE" });
+
+// ---------- Beheer (alleen admins) ----------
+// Iemand admin maken: Software\Maak-Admin.cmd <gebruikersnaam>
+// Gebruik: import { admin } from "@/api";  await admin.createUpgrade({ code: "shield", name: "Schild", price: 80 })
+const json = (method, body) => ({ method, body });
+export const admin = {
+  // shop-items
+  getUpgrades: () => request("/admin/upgrades"),
+  createUpgrade: (data) => request("/admin/upgrades", json("POST", data)), // { code, name, price, description?, category?, effect?, consumable?, max_quantity? }
+  updateUpgrade: (code, changes) => request(`/admin/upgrades/${code}`, json("PATCH", changes)),
+  deleteUpgrade: (code, permanent = false) =>
+    request(`/admin/upgrades/${code}${permanent ? "?permanent=true" : ""}`, { method: "DELETE" }),
+  // spelers
+  getPlayers: () => request("/admin/players"),
+  updatePlayer: (id, changes) => request(`/admin/players/${id}`, json("PATCH", changes)), // { username?, email?, is_admin? }
+  deletePlayer: (id) => request(`/admin/players/${id}`, { method: "DELETE" }),
+  giveCoins: (id, amount, reason = "admin") => request(`/admin/players/${id}/coins`, json("POST", { amount, reason })),
+  getPlayerUpgrades: (id) => request(`/admin/players/${id}/upgrades`),
+  giveUpgrade: (id, code, quantity = 1) => request(`/admin/players/${id}/upgrades`, json("POST", { code, quantity })),
+  takeUpgrade: (id, code) => request(`/admin/players/${id}/upgrades/${code}`, { method: "DELETE" }),
+  // scores
+  addScore: (id, score) => request(`/admin/players/${id}/scores`, json("POST", score)), // { score, coins_collected?, level?, add_coins_to_balance? }
+  deleteScore: (scoreId) => request(`/admin/scores/${scoreId}`, { method: "DELETE" }),
+};
 
 // ---------- Game starten vanuit de website ----------
 // useUpgrades: codes van boosts/perks die de speler dit potje wil inzetten, bv. ["magnet"]

@@ -23,6 +23,8 @@ DEFAULT_UPGRADES = [
          category="boost", price=100, effect={"coin_multiplier": 2, "duration_seconds": 20}),
     dict(code="speed_boost", name="Snelheidsboost", description="Loop sneller.",
          category="boost", price=40, effect={"speed_multiplier": 1.5, "duration_seconds": 15}),
+    dict(code="jump_boost", name="Spring-boost", description="Spring hoger.",
+         category="boost", price=60, effect={"jump_multiplier": 1.5, "duration_seconds": 15}),
     dict(code="mini_boost", name="Mini-boost", description="Goedkope korte snelheidsboost.",
          category="perk", price=15, effect={"speed_multiplier": 1.25, "duration_seconds": 5}),
     dict(code="golden_skin", name="Gouden personage", description="Permanente gouden skin.",
@@ -33,14 +35,15 @@ DEFAULT_UPGRADES = [
 
 
 def seed_upgrades(db: Session) -> None:
-    """Voegt ontbrekende items toe en werkt categorie/effect van bestaande items bij.
-    Prijzen die je in de database hebt aangepast blijven staan."""
+    """Voegt standaard-items toe die nog niet in de database staan.
+    Items die een admin heeft aangepast of uit de shop gehaald (active = false) blijven zoals ze zijn.
+    Een standaard-item helemaal weg? Haal het dan ook uit DEFAULT_UPGRADES hierboven."""
     existing = {u.code: u for u in db.scalars(select(Upgrade))}
     for data in DEFAULT_UPGRADES:
         u = existing.get(data["code"])
         if u is None:
             db.add(Upgrade(**data))
-        else:
+        elif not u.effect and data["effect"]:  # oude database zonder effect-waarden
             u.category = data["category"]
             u.effect = data["effect"]
     db.commit()
