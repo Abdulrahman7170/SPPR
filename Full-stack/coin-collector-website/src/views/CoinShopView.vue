@@ -1,13 +1,13 @@
 
 <script setup>
-// Haal het saldo en de gekochte upgrades op uit de gedeelde store.
+import { ref } from 'vue'
+
+// Haal het saldo en de gekochte upgrades uit de gedeelde store.
 import { coins, purchasedUpgrades } from '../stores/upgradeStore'
 
-// Hier bewaren we meldingen voor de speler.
-import { ref } from 'vue'
 const message = ref('')
 
-// De drie Must-have upgrades van ons spel.
+// De drie beschikbare upgrades.
 const upgrades = [
   {
     id: 1,
@@ -32,33 +32,60 @@ const upgrades = [
   }
 ]
 
-// Deze functie wordt uitgevoerd wanneer de speler op Kopen klikt.
-function buyUpgrade(upgrade) {
-
-  // Controleer of de speler deze upgrade al heeft gekocht.
-  const alreadyPurchased = purchasedUpgrades.value.some(
+// Zoek het huidige level van een upgrade.
+function getLevel(upgrade) {
+  const purchased = purchasedUpgrades.value.find(
     item => item.id === upgrade.id
   )
 
-  if (alreadyPurchased) {
-    message.value = 'Je hebt deze upgrade al gekocht!'
+  return purchased ? purchased.level : 0
+}
+
+// Bereken de prijs van het volgende level.
+function getNextPrice(upgrade) {
+  return upgrade.price * (getLevel(upgrade) + 1)
+}
+
+// Deze functie wordt uitgevoerd wanneer de speler op Kopen klikt.
+function buyUpgrade(upgrade) {
+  const currentLevel = getLevel(upgrade)
+
+  // Controleer of het maximale level al bereikt is.
+  if (currentLevel >= 3) {
+    message.value = 'Je hebt het maximale level bereikt!'
     return
   }
 
+  // Bereken de prijs van het volgende level.
+  const price = getNextPrice(upgrade)
+
   // Controleer of de speler genoeg coins heeft.
-  if (coins.value < upgrade.price) {
+  if (coins.value < price) {
     message.value = 'Je hebt niet genoeg coins!'
     return
   }
 
-  // Trek de prijs af van het gedeelde saldo.
-  coins.value -= upgrade.price
+  // Trek de prijs af van het saldo.
+  coins.value -= price
 
-  // Bewaar de upgrade in de gedeelde lijst.
-  purchasedUpgrades.value.push(upgrade)
+  // Zoek de upgrade in de lijst met gekochte upgrades.
+  const purchased = purchasedUpgrades.value.find(
+    item => item.id === upgrade.id
+  )
 
-  // Toon een bericht aan de speler.
-  message.value = upgrade.name + ' is succesvol gekocht!'
+  if (purchased) {
+    // Verhoog het level als de upgrade al gekocht is.
+    purchased.level++
+  } else {
+    // Voeg de upgrade toe als dit de eerste aankoop is.
+    purchasedUpgrades.value.push({
+      ...upgrade,
+      level: 1,
+      active: true
+    })
+  }
+
+  message.value = upgrade.name + ' is gekocht! Level ' + (currentLevel + 1)
 }
 </script>
 
@@ -66,7 +93,6 @@ function buyUpgrade(upgrade) {
   <main>
     <h1>Coin Shop</h1>
 
-    <!-- Toon het huidige saldo van de speler. -->
     <section>
       <h2>Huidig aantal coins</h2>
       <p>{{ coins }} coins</p>
@@ -78,7 +104,6 @@ function buyUpgrade(upgrade) {
     <section>
       <h2>Beschikbare upgrades</h2>
 
-      <!-- Herhaal dit artikel voor iedere upgrade. -->
       <article v-for="upgrade in upgrades" :key="upgrade.id">
         <h3>{{ upgrade.name }}</h3>
 
@@ -88,19 +113,25 @@ function buyUpgrade(upgrade) {
         />
 
         <p>{{ upgrade.description }}</p>
-        <p>Prijs: {{ upgrade.price }} coins</p>
 
-        <!-- Schakel de knop uit als de upgrade al gekocht is. -->
+        <!-- Toon het huidige level. -->
+        <p>Level: {{ getLevel(upgrade) }}/3</p>
+
+        <!-- Toon de prijs van het volgende level. -->
+        <p v-if="getLevel(upgrade) < 3">
+          Volgende level: {{ getNextPrice(upgrade) }} coins
+        </p>
+
+        <p v-else>
+          Maximaal level bereikt!
+        </p>
+
         <button
           type="button"
-          :disabled="purchasedUpgrades.some(item => item.id === upgrade.id)"
+          :disabled="getLevel(upgrade) >= 3"
           @click="buyUpgrade(upgrade)"
         >
-          {{
-            purchasedUpgrades.some(item => item.id === upgrade.id)
-              ? 'Gekocht'
-              : 'Kopen'
-          }}
+          {{ getLevel(upgrade) >= 3 ? 'Max level' : 'Kopen' }}
         </button>
       </article>
     </section>

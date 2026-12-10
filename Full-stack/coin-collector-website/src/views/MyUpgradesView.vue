@@ -1,9 +1,9 @@
 
 <script setup>
-// Haal de gekochte upgrades op uit dezelfde store als de Coin Shop.
+// Haal de gekochte upgrades op uit de gedeelde store.
 import { purchasedUpgrades } from '../stores/upgradeStore'
 
-// Deze functie verandert de status van een upgrade.
+// Zet een upgrade aan of uit.
 function toggleUpgrade(upgrade) {
   upgrade.active = !upgrade.active
 }
@@ -13,13 +13,13 @@ function toggleUpgrade(upgrade) {
   <main>
     <h1>My Upgrades</h1>
 
-    <!-- Toon een bericht als de speler nog niets heeft gekocht. -->
+    <!-- Toon een bericht als er nog geen upgrades zijn gekocht. -->
     <p v-if="purchasedUpgrades.length === 0">
       Je hebt nog geen upgrades gekocht.
     </p>
 
-    <!-- Toon alle upgrades die de speler heeft gekocht. -->
     <section v-else>
+      <!-- Toon alle gekochte upgrades. -->
       <article
         v-for="upgrade in purchasedUpgrades"
         :key="upgrade.id"
@@ -33,13 +33,14 @@ function toggleUpgrade(upgrade) {
 
         <p>{{ upgrade.description }}</p>
 
-        <!-- Toon of de upgrade actief of inactief is. -->
+        <!-- Toon het huidige level. -->
+        <p>Level: {{ upgrade.level }}/3</p>
+
+        <!-- Toon de actieve status. -->
         <p>
-          Status:
-          {{ upgrade.active ? 'Actief' : 'Inactief' }}
+          Status: {{ upgrade.active ? 'Actief' : 'Inactief' }}
         </p>
 
-        <!-- Hiermee kan de speler de upgrade aan- of uitzetten. -->
         <button
           type="button"
           @click="toggleUpgrade(upgrade)"
