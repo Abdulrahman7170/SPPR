@@ -42,8 +42,8 @@ Vue-templates, bijvoorbeeld:
 </button>
 ```
 
-De Tailwind-import staat in `src/assets/main.css`; bestaande globale stijlen staan
-in de base layer zodat Tailwind-utility classes deze kunnen overschrijven.
+De Tailwind-import staat in `src/assets/main.css`. De pagina-opmaak staat als
+Tailwind-utility classes in de Vue-templates.
 
 ### Compile and Minify for Production
 
