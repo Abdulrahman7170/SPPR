@@ -19,7 +19,7 @@ async function registreren() {
 
   try {
     await api.register(username.value, email.value, password.value);
-    router.push("/my-account"); // na registreren ben je meteen ingelogd
+    router.push("/login"); 
   } catch (e) {
     fout.value = e.message;
   }
