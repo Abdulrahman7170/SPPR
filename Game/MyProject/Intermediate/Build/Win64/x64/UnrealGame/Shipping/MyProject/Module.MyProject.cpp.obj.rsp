@@ -1,0 +1,14 @@
+"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/Module.MyProject.cpp"
+@"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/MyProject.Shared.rsp"
+/FI"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/MyProject/Shipping/Core/SharedPCH.Core.Project.ValApi.ValExpApi.Cpp20.h"
+/FI"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/Definitions.MyProject.h"
+/Yu"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/MyProject/Shipping/Core/SharedPCH.Core.Project.ValApi.ValExpApi.Cpp20.h"
+/Fp"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/MyProject/Shipping/Core/SharedPCH.Core.Project.ValApi.ValExpApi.Cpp20.h.pch"
+/Fo"C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/Module.MyProject.cpp.obj"
+/experimental:log "C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/Module.MyProject.cpp.sarif"
+/sourceDependencies "C:/Users/Jarno/Documents/bewaren/GitHub/SPPR final year/MyProject/Intermediate/Build/Win64/x64/UnrealGame/Shipping/MyProject/Module.MyProject.cpp.dep.json"
+/nologo
+/TP
+/GR-
+/std:c++20
+/wd5054

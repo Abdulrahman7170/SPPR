@@ -1,0 +1,307 @@
+[+] Containers:
+ |--[+] Container: /Game/ThirdPerson/Lvl_ThirdPerson
+ |   |--[+] ActorDescs:
+ |   |   |- Guid:027E122741BC6C5398CF9882C887158C NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_1939674394 Label:Cube7 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=887.500 Y=-510.000 Z=9.375), Max=(X=912.500 Y=-110.000 Z=290.625) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=3.125 Y=800.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=887.500 Y=-510.000 Z=9.375), Max=(X=912.500 Y=-110.000 Z=290.625) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=3.125 Y=800.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:033B21C74D066AA53078C486FD17E704 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_2141341398 Label:Cube11 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=1267.500 Y=-515.918 Z=9.375), Max=(X=1292.500 Y=-384.082 Z=290.625) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=9.481 Y=263.672 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=1267.500 Y=-515.918 Z=9.375), Max=(X=1292.500 Y=-384.082 Z=290.625) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=9.481 Y=263.672 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:04B40FE441C580AE34D06B94E7FAFBF2 NativeClass:/Script/Engine.StaticMeshActor Name:Floor_UAID_F4A475FF15A3736A02_1961940706 Label:Floor SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=-3125.002 Y=-2000.000 Z=-50.000), Max=(X=3125.000 Y=2000.000 Z=0.000) EditorBoundsRelative:IsValid=true, Center=(X=-0.000 Y=0.000 Z=-25.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=500.000 Y=500.000 Z=25.000) RuntimeBounds:IsValid=true, Min=(X=-3125.002 Y=-2000.000 Z=-50.000), Max=(X=3125.000 Y=2000.000 Z=0.000) RuntimeBoundsRelative:IsValid=true, Center=(X=-0.000 Y=0.000 Z=-25.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=500.000 Y=500.000 Z=25.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:070DD68A474B0183B7F8FD8E1B884CAA NativeClass:/Script/Engine.Actor Name:ChaosDebugDrawActor_UAID_F4A475FF15A3736A02_1961891673 Label:Actor2 SpatiallyLoaded:true EditorBounds:IsValid=false EditorBoundsRelative:IsValid=false RuntimeBounds:IsValid=true, Min=(X=0.000 Y=0.000 Z=0.000), Max=(X=0.000 Y=0.000 Z=0.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:false IsMainWorldOnly:false
+ |   |   |- Guid:0A7ADB0D4731E4C1419EE2AE7BE6ADB6 NativeClass:/Script/Engine.StaticMeshActor Name:Floor_UAID_2811A82DF89CEF0603_1791328232 Label:Floor3 SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=5879.999 Y=-2000.000 Z=-50.000), Max=(X=9880.000 Y=2000.000 Z=0.000) EditorBoundsRelative:IsValid=true, Center=(X=-0.000 Y=0.000 Z=-25.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=500.000 Y=500.000 Z=25.000) RuntimeBounds:IsValid=true, Min=(X=5879.999 Y=-2000.000 Z=-50.000), Max=(X=9880.000 Y=2000.000 Z=0.000) RuntimeBoundsRelative:IsValid=true, Center=(X=-0.000 Y=0.000 Z=-25.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=500.000 Y=500.000 Z=25.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:0B8F33C6463606CC3A885D82A04DA4C6 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_2016946397 Label:Cube10 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=906.875 Y=-510.000 Z=-27.578), Max=(X=1313.125 Y=-110.000 Z=7.578) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=50.781 Y=49.231 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=906.875 Y=-510.000 Z=-27.578), Max=(X=1313.125 Y=-110.000 Z=7.578) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=50.781 Y=49.231 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:12DBDC0C47CF66C4046ABBAC8C031654 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C3B1803_1813285573 Label:SM_Fir_leaf SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-174.167 Y=-709.255 Z=-14.800), Max=(X=130.945 Y=-380.604 Z=709.695) EditorBoundsRelative:IsValid=true, Center=(X=8.389 Y=-4.929 Z=347.447), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=152.556 Y=164.326 Z=362.248) RuntimeBounds:IsValid=true, Min=(X=-174.167 Y=-709.255 Z=-14.800), Max=(X=130.945 Y=-380.604 Z=709.695) RuntimeBoundsRelative:IsValid=true, Center=(X=8.389 Y=-4.929 Z=347.447), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=152.556 Y=164.326 Z=362.248) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:17910FE74E82F136925A078B1B6657CF NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_1805196392 Label:Cube5 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=890.000 Y=-112.500 Z=9.375), Max=(X=1290.000 Y=-87.500 Z=290.625) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=890.000 Y=-112.500 Z=9.375), Max=(X=1290.000 Y=-87.500 Z=290.625) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:1AC082C14BB7286C27CAC8A62388C3FE NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C3B1803_1721861571 Label:SM_Elm_leaves SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-191.504 Y=394.941 Z=124.919), Max=(X=170.626 Y=774.840 Z=846.574) EditorBoundsRelative:IsValid=true, Center=(X=-10.439 Y=-15.109 Z=485.746), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=181.065 Y=189.950 Z=360.828) RuntimeBounds:IsValid=true, Min=(X=-191.504 Y=394.941 Z=124.919), Max=(X=170.626 Y=774.840 Z=846.574) RuntimeBoundsRelative:IsValid=true, Center=(X=-10.439 Y=-15.109 Z=485.746), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=181.065 Y=189.950 Z=360.828) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:1AE9EE424735324CFDE3DCB4B58F4CFA NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961929693 Label:SM_Cube20 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2500.000 Y=-2000.000 Z=200.000), Max=(X=-2400.000 Y=2000.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2500.000 Y=-2000.000 Z=200.000), Max=(X=-2400.000 Y=2000.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:20C412844386E6FC463D649E29670F56 NativeClass:/Script/Engine.TargetPoint Name:TargetPoint_UAID_2811A82DF89C4E0603_1728757920 Label:RespawnPoint SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=1462.000 Y=-378.000 Z=142.000), Max=(X=1718.000 Y=-122.000 Z=398.000) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=128.000 Y=128.000 Z=128.000) RuntimeBounds:IsValid=true, Min=(X=1590.000 Y=-250.000 Z=270.000), Max=(X=1590.000 Y=-250.000 Z=270.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:372E749E437220E22AFC5C999A65F551 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB91503_1167749576 Label:Cube13 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=1267.500 Y=-235.918 Z=9.375), Max=(X=1292.500 Y=-104.082 Z=290.625) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=9.481 Y=263.672 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=1267.500 Y=-235.918 Z=9.375), Max=(X=1292.500 Y=-104.082 Z=290.625) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=9.481 Y=263.672 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:44D52D4546AA2966E5EB27AD5C17D51E NativeClass:/Script/Engine.PlayerStart Name:PlayerStart_UAID_F4A475FF15A3736A02_1961960731 Label:PlayerStart SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=1462.000 Y=-368.000 Z=24.013), Max=(X=1718.000 Y=0.000 Z=280.013) EditorBoundsRelative:IsValid=true, Center=(X=56.000 Y=0.000 Z=-0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=128.000 Y=184.000 Z=128.000) RuntimeBounds:IsValid=true, Min=(X=1550.000 Y=-280.000 Z=60.013), Max=(X=1630.000 Y=-200.000 Z=244.013) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=40.000 Y=40.000 Z=92.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:47D6D3C1457F5108E199B7BD4625AF01 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_2000958396 Label:Cube9 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=1277.500 Y=-385.000 Z=-57.329), Max=(X=1302.500 Y=-235.000 Z=217.329) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=8.333 Y=300.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=1277.500 Y=-385.000 Z=-57.329), Max=(X=1302.500 Y=-235.000 Z=217.329) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=8.333 Y=300.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:547104B34A8094D965A785983CCC0946 NativeClass:/Script/Engine.SkyAtmosphere Name:SkyAtmosphere_UAID_F4A475FF15A3736A02_1961927691 Label:SkyAtmosphere SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=1462.000 Y=-368.000 Z=742.000), Max=(X=1718.000 Y=0.000 Z=998.000) EditorBoundsRelative:IsValid=true, Center=(X=56.000 Y=0.000 Z=-0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=128.000 Y=184.000 Z=128.000) RuntimeBounds:IsValid=true, Min=(X=1590.000 Y=-240.000 Z=870.000), Max=(X=1590.000 Y=-240.000 Z=870.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Lighting FolderGuid:87D8F6DC44C80A69733212B30BF83E50
+ |   |   |- Guid:55E5DD714BB0B56EF1F364AFF22D2265 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961893676 Label:SM_Cylinder7 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1900.000 Y=-260.000 Z=0.000), Max=(X=-1650.000 Y=-10.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1900.000 Y=-260.000 Z=0.000), Max=(X=-1650.000 Y=-10.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:62510EB5452A25A309618F84BEF8DD77 NativeClass:/Script/Engine.VolumetricCloud Name:VolumetricCloud_UAID_F4A475FF15A3736A02_1961900685 Label:VolumetricCloud SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=1462.000 Y=-368.000 Z=542.000), Max=(X=1718.000 Y=-112.000 Z=798.000) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=128.000 Y=128.000 Z=128.000) RuntimeBounds:IsValid=true, Min=(X=1590.000 Y=-240.000 Z=670.000), Max=(X=1590.000 Y=-240.000 Z=670.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Lighting FolderGuid:87D8F6DC44C80A69733212B30BF83E50
+ |   |   |- Guid:634A93034D14E0AE79CB858B160D9676 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961948715 Label:SM_Cylinder5 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-240.000 Y=1650.000 Z=0.000), Max=(X=10.000 Y=1900.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=180.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-240.000 Y=1650.000 Z=0.000), Max=(X=10.000 Y=1900.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=180.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:648F0DD8460F534C038DBA8FD49BBEBD NativeClass:/Script/Engine.DirectionalLight Name:DirectionalLight_UAID_F4A475FF15A3736A02_1961932697 Label:DirectionalLight SpatiallyLoaded:false EditorBounds:IsValid=false EditorBoundsRelative:IsValid=false RuntimeBounds:IsValid=false RuntimeBoundsRelative:IsValid=false RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Lighting FolderGuid:87D8F6DC44C80A69733212B30BF83E50
+ |   |   |- Guid:68B499E64C2427313341A9B087B81008 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961923687 Label:SM_Cylinder2 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=10.000 Y=-1900.000 Z=0.000), Max=(X=260.000 Y=-1650.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=10.000 Y=-1900.000 Z=0.000), Max=(X=260.000 Y=-1650.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:6B2F415445A07AA5D4833BB92A3874A4 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961934698 Label:SM_Cylinder3 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-240.000 Y=-1900.000 Z=0.000), Max=(X=10.000 Y=-1650.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-240.000 Y=-1900.000 Z=0.000), Max=(X=10.000 Y=-1650.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:70D814304D1535E66F011D8FCBC4FAA2 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB91503_1176719577 Label:Cube14 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=1267.500 Y=-397.891 Z=210.449), Max=(X=1292.500 Y=-222.109 Z=289.551) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=7.111 Y=351.562 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=1267.500 Y=-397.891 Z=210.449), Max=(X=1292.500 Y=-222.109 Z=289.551) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=7.111 Y=351.562 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:792D7682403B1DCDD798698C142CCD29 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961892675 Label:SM_Cube12 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1800.000 Y=1200.000 Z=0.000), Max=(X=-1500.000 Y=1800.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=25.000 Y=100.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1800.000 Y=1200.000 Z=0.000), Max=(X=-1500.000 Y=1800.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=25.000 Y=100.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:79B7DE6149FF860DA85B87A0D516AE3A NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961899683 Label:SM_Cube4 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2400.000 Y=-2000.000 Z=0.000), Max=(X=1200.000 Y=-1800.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2400.000 Y=-2000.000 Z=0.000), Max=(X=1200.000 Y=-1800.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:7C51FF6946709420F344E583FE7EC95F NativeClass:/Script/Engine.SkyLight Name:SkyLight_UAID_F4A475FF15A3736A02_1961943709 Label:SkyLight SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=-1.000 Y=-240.000 Z=-1.000), Max=(X=1590.000 Y=1.000 Z=540.000) EditorBoundsRelative:IsValid=true, Center=(X=120.500 Y=795.500 Z=-270.500), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=795.500 Y=120.500 Z=270.500) RuntimeBounds:IsValid=true, Min=(X=1590.000 Y=-240.000 Z=540.000), Max=(X=1590.000 Y=-240.000 Z=540.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=0.000 Y=-0.000 Z=-90.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Lighting FolderGuid:87D8F6DC44C80A69733212B30BF83E50
+ |   |   |- Guid:7D2F7A32417823DB4DA280BE62265E2F NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C3B1803_1772364572 Label:SM_Willow SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1102.339 Y=-660.290 Z=0.584), Max=(X=-375.884 Y=26.685 Z=714.935) EditorBoundsRelative:IsValid=true, Center=(X=-39.112 Y=23.197 Z=357.759), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=363.228 Y=343.487 Z=357.175) RuntimeBounds:IsValid=true, Min=(X=-1102.339 Y=-660.290 Z=0.584), Max=(X=-375.884 Y=26.685 Z=714.935) RuntimeBoundsRelative:IsValid=true, Center=(X=-39.112 Y=23.197 Z=357.759), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=363.228 Y=343.487 Z=357.175) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:7E10130B4FF0EF93208147AC477981A0 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C411803_1135942617 Label:SM_Cube7 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-400.000 Y=1800.000 Z=0.000), Max=(X=3200.000 Y=2000.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-400.000 Y=1800.000 Z=0.000), Max=(X=3200.000 Y=2000.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:81EA14324F4947290B42679D60A202D1 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C371803_1718021855 Label:gold_coin_low_poly SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=164.498 Y=354.372 Z=-0.551), Max=(X=175.502 Y=405.628 Z=50.706) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=-0.000 Z=100.309), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=22.006 Y=102.513 Z=102.513) RuntimeBounds:IsValid=true, Min=(X=164.498 Y=354.372 Z=-0.551), Max=(X=175.502 Y=405.628 Z=50.706) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=-0.000 Z=100.309), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=22.006 Y=102.513 Z=102.513) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:827CF4124C67404D3416B287AFE960D9 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C411803_1423560620 Label:SM_Cube23 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2400.000 Y=-2000.000 Z=200.000), Max=(X=1400.000 Y=-1900.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2400.000 Y=-2000.000 Z=200.000), Max=(X=1400.000 Y=-1900.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:9003DB614BA5FDCA6C64EC84A640CF85 NativeClass:/Script/Engine.WorldPartitionMiniMap Name:WorldPartitionMiniMap_UAID_F4A475FF15A3736A02_1958925671 Label:WorldPartitionMiniMap SpatiallyLoaded:false EditorBounds:IsValid=false EditorBoundsRelative:IsValid=false RuntimeBounds:IsValid=true, Min=(X=0.000 Y=0.000 Z=0.000), Max=(X=0.000 Y=0.000 Z=0.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:true RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:true
+ |   |   |- Guid:9004D7434A137BDFCA5C07AE49450948 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961945711 Label:SM_Cube3 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2500.000 Y=-2000.000 Z=0.000), Max=(X=-2300.000 Y=2000.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2500.000 Y=-2000.000 Z=0.000), Max=(X=-2300.000 Y=2000.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:952447034BA97BB3CAC652AA96AD3980 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C411803_1077763616 Label:SM_Cube21 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=3100.000 Y=-2000.000 Z=200.000), Max=(X=3200.000 Y=2000.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=3100.000 Y=-2000.000 Z=200.000), Max=(X=3200.000 Y=2000.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:A009C2374498568BA4E476A67AA271B2 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C401803_2107209439 Label:SM_Cube6 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=3000.000 Y=-2000.000 Z=0.000), Max=(X=3200.000 Y=2000.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=3000.000 Y=-2000.000 Z=0.000), Max=(X=3200.000 Y=2000.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:A12A1EA543D8F5C75E4F2C8686A468CC NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961930695 Label:SM_Cylinder4 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=10.000 Y=1650.000 Z=0.000), Max=(X=260.000 Y=1900.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=10.000 Y=1650.000 Z=0.000), Max=(X=260.000 Y=1900.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:A5BFE30345710A98C0E602A56B41931B NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C3B1803_1625456568 Label:SM_Fir_bark SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-132.365 Y=-645.497 Z=-0.011), Max=(X=69.069 Y=-440.172 Z=699.968) EditorBoundsRelative:IsValid=true, Center=(X=-1.648 Y=-2.834 Z=349.978), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=100.717 Y=102.662 Z=349.989) RuntimeBounds:IsValid=true, Min=(X=-132.365 Y=-645.497 Z=-0.011), Max=(X=69.069 Y=-440.172 Z=699.968) RuntimeBoundsRelative:IsValid=true, Center=(X=-1.648 Y=-2.834 Z=349.978), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=100.717 Y=102.662 Z=349.989) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:A7E2D46C4CD9AFFCEE1F3ABEE4C47550 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89CB81503_1930060393 Label:Cube6 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=890.000 Y=-532.500 Z=9.375), Max=(X=1290.000 Y=-507.500 Z=290.625) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=890.000 Y=-532.500 Z=9.375), Max=(X=1290.000 Y=-507.500 Z=290.625) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:AFE8C06549858C892CCA0A82A047F85E NativeClass:/Script/Engine.ExponentialHeightFog Name:ExponentialHeightFog_UAID_F4A475FF15A3736A02_1961936700 Label:ExponentialHeightFog SpatiallyLoaded:false EditorBounds:IsValid=true, Min=(X=-5728.000 Y=-178.000 Z=-6978.000), Max=(X=-5472.000 Y=78.000 Z=-6722.000) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=128.000 Y=128.000 Z=128.000) RuntimeBounds:IsValid=true, Min=(X=-5600.000 Y=-50.000 Z=-6850.000), Max=(X=-5600.000 Y=-50.000 Z=-6850.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Lighting FolderGuid:87D8F6DC44C80A69733212B30BF83E50
+ |   |   |- Guid:B4A5CD9640F0E46B0A8A2A85BE4AB795 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C391803_1795702209 Label:SM_Willow_Bark SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1042.995 Y=-614.507 Z=-0.028), Max=(X=-417.639 Y=-31.900 Z=715.950) EditorBoundsRelative:IsValid=true, Center=(X=-30.317 Y=16.796 Z=357.961), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=312.678 Y=291.304 Z=357.989) RuntimeBounds:IsValid=true, Min=(X=-1042.995 Y=-614.507 Z=-0.028), Max=(X=-417.639 Y=-31.900 Z=715.950) RuntimeBoundsRelative:IsValid=true, Center=(X=-30.317 Y=16.796 Z=357.961), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=312.678 Y=291.304 Z=357.989) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:B5A718CB4D48356A0020C4A1037ADBC4 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C391803_1897538212 Label:SM_Elm_Bark SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-134.366 Y=450.582 Z=-0.012), Max=(X=123.891 Y=727.015 Z=779.241) EditorBoundsRelative:IsValid=true, Center=(X=-5.238 Y=-11.201 Z=389.614), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=129.129 Y=138.216 Z=389.626) RuntimeBounds:IsValid=true, Min=(X=-134.366 Y=450.582 Z=-0.012), Max=(X=123.891 Y=727.015 Z=779.241) RuntimeBoundsRelative:IsValid=true, Center=(X=-5.238 Y=-11.201 Z=389.614), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=129.129 Y=138.216 Z=389.626) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:BEA99CFE44D5D94E1DDEF7B15F65E26D NativeClass:/Script/Engine.WorldDataLayers Name:WorldDataLayers Label:WorldDataLayers SpatiallyLoaded:false EditorBounds:IsValid=false EditorBoundsRelative:IsValid=false RuntimeBounds:IsValid=true, Min=(X=0.000 Y=0.000 Z=0.000), Max=(X=0.000 Y=0.000 Z=0.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:true
+ |   |   |- Guid:BFC483D242C7BD1A3637C9947189C943 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C411803_1204074618 Label:SM_Cube8 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-400.000 Y=-2000.000 Z=0.000), Max=(X=3200.000 Y=-1800.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-400.000 Y=-2000.000 Z=0.000), Max=(X=3200.000 Y=-1800.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:C2A2CD3F4A0582AC24086E8A780027DB NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961950718 Label:SM_Cube5 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2300.000 Y=1800.000 Z=0.000), Max=(X=1300.000 Y=2000.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2300.000 Y=1800.000 Z=0.000), Max=(X=1300.000 Y=2000.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=900.000 Y=2.778 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:C675411B446930989FECC6BBB3064D1B NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961894677 Label:SM_Cylinder6 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1900.000 Y=-10.000 Z=0.000), Max=(X=-1650.000 Y=240.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1900.000 Y=-10.000 Z=0.000), Max=(X=-1650.000 Y=240.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:C75D395B47FDB705ACDDD7B9C3F70CEE NativeClass:/Script/Engine.AmbientSound Name:AmbientSound_UAID_2811A82DF89C341303_1808164047 Label:Hogwarts SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=870.000 Y=-400.000 Z=650.000), Max=(X=870.000 Y=-400.000 Z=650.000) EditorBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeBounds:IsValid=true, Min=(X=870.000 Y=-400.000 Z=650.000), Max=(X=870.000 Y=-400.000 Z=650.000) RuntimeBoundsRelative:IsValid=true, Center=(X=0.000 Y=0.000 Z=0.000), Rotation=(X=-0.000 Y=0.000 Z=0.000), Extents=(X=0.000 Y=0.000 Z=0.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:false ListedInSceneOutliner:true IsMainWorldOnly:false
+ |   |   |- Guid:CBB295854968E5717235B1BCB0286C49 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961931696 Label:SM_Ramp7 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1200.000 Y=1500.000 Z=0.000), Max=(X=-800.000 Y=1800.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=66.667 Y=37.500 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1200.000 Y=1500.000 Z=0.000), Max=(X=-800.000 Y=1800.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=66.667 Y=37.500 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:CDC9A5EC415DD89BC3FB3E8FBE5C2FE8 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961896680 Label:SM_QuarterCylinder4 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1500.000 Y=1200.000 Z=0.000), Max=(X=-1200.000 Y=1500.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1500.000 Y=1200.000 Z=0.000), Max=(X=-1200.000 Y=1500.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=25.000 Y=25.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=25.000 Y=25.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:D83C88E248AE3FE59ED017A88908A183 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_2811A82DF89C411803_1404820619 Label:SM_Cube22 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-2400.000 Y=1900.000 Z=200.000), Max=(X=1400.000 Y=2000.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-2400.000 Y=1900.000 Z=200.000), Max=(X=1400.000 Y=2000.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:D8921D0044295CB705DFC792B7EF37E3 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961957727 Label:SM_Cube11 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-1500.000 Y=1500.000 Z=0.000), Max=(X=-1200.000 Y=1800.000 Z=200.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-1500.000 Y=1500.000 Z=0.000), Max=(X=-1200.000 Y=1800.000 Z=200.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=-0.000 Z=-90.000), Extents=(X=50.000 Y=50.000 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:EFBE1DF94628C299BDCF6F8EA7DD8BD9 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961946712 Label:SM_Cube18 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-700.000 Y=-2000.000 Z=200.000), Max=(X=3100.000 Y=-1900.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-700.000 Y=-2000.000 Z=200.000), Max=(X=3100.000 Y=-1900.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |   |   |- Guid:F79967034759351B49DCE6BCF6B47415 NativeClass:/Script/Engine.StaticMeshActor Name:StaticMeshActor_UAID_F4A475FF15A3736A02_1961898682 Label:SM_Cube19 SpatiallyLoaded:true EditorBounds:IsValid=true, Min=(X=-690.000 Y=1900.000 Z=200.000), Max=(X=3110.000 Y=2000.000 Z=400.000) EditorBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeBounds:IsValid=true, Min=(X=-690.000 Y=1900.000 Z=200.000), Max=(X=3110.000 Y=2000.000 Z=400.000) RuntimeBoundsRelative:IsValid=true, Center=(X=50.000 Y=50.000 Z=50.000), Rotation=(X=-0.000 Y=0.000 Z=90.000), Extents=(X=1900.000 Y=1.316 Z=50.000) RuntimeGrid:None EditorOnly:false RuntimeOnly:false HLODRelevant:true ListedInSceneOutliner:true IsMainWorldOnly:false FolderPath:Playground FolderGuid:54A5D6474E4CF5A782BE60B32E5DC01D
+ |- ContainerInstances:
+ |--[+] MainContainer:
+ |   |-           ID: 00000000000000000000000000000000
+ |   |-     ParentID: 00000000000000000000000000000000
+ |   |-       Bounds: IsValid=false, Min=(X=0.000 Y=0.000 Z=0.000), Max=(X=0.000 Y=0.000 Z=0.000)
+ |   |-    Transform: 0.000000,0.000000,0.000000|0.000000,0.000000,-0.000000|1.000000,1.000000,1.000000
+ |   |-    Container: /Game/ThirdPerson/Lvl_ThirdPerson
+ |   |- HLODRelevant: true
+ |   |--[+] Clusters (Hash:AE981EE0):
+ |   |   |--[+] [  0]
+ |   |   |   |- Guid:027E122741BC6C5398CF9882C887158C
+ |   |   |--[+] [  1]
+ |   |   |   |- Guid:033B21C74D066AA53078C486FD17E704
+ |   |   |--[+] [  2]
+ |   |   |   |- Guid:04B40FE441C580AE34D06B94E7FAFBF2
+ |   |   |--[+] [  3]
+ |   |   |   |- Guid:070DD68A474B0183B7F8FD8E1B884CAA
+ |   |   |--[+] [  4]
+ |   |   |   |- Guid:0A7ADB0D4731E4C1419EE2AE7BE6ADB6
+ |   |   |--[+] [  5]
+ |   |   |   |- Guid:0B8F33C6463606CC3A885D82A04DA4C6
+ |   |   |--[+] [  6]
+ |   |   |   |- Guid:12DBDC0C47CF66C4046ABBAC8C031654
+ |   |   |--[+] [  7]
+ |   |   |   |- Guid:17910FE74E82F136925A078B1B6657CF
+ |   |   |--[+] [  8]
+ |   |   |   |- Guid:1AC082C14BB7286C27CAC8A62388C3FE
+ |   |   |--[+] [  9]
+ |   |   |   |- Guid:1AE9EE424735324CFDE3DCB4B58F4CFA
+ |   |   |--[+] [ 10]
+ |   |   |   |- Guid:20C412844386E6FC463D649E29670F56
+ |   |   |--[+] [ 11]
+ |   |   |   |- Guid:372E749E437220E22AFC5C999A65F551
+ |   |   |--[+] [ 12]
+ |   |   |   |- Guid:44D52D4546AA2966E5EB27AD5C17D51E
+ |   |   |--[+] [ 13]
+ |   |   |   |- Guid:47D6D3C1457F5108E199B7BD4625AF01
+ |   |   |--[+] [ 14]
+ |   |   |   |- Guid:547104B34A8094D965A785983CCC0946
+ |   |   |--[+] [ 15]
+ |   |   |   |- Guid:55E5DD714BB0B56EF1F364AFF22D2265
+ |   |   |--[+] [ 16]
+ |   |   |   |- Guid:62510EB5452A25A309618F84BEF8DD77
+ |   |   |--[+] [ 17]
+ |   |   |   |- Guid:634A93034D14E0AE79CB858B160D9676
+ |   |   |--[+] [ 18]
+ |   |   |   |- Guid:648F0DD8460F534C038DBA8FD49BBEBD
+ |   |   |--[+] [ 19]
+ |   |   |   |- Guid:68B499E64C2427313341A9B087B81008
+ |   |   |--[+] [ 20]
+ |   |   |   |- Guid:6B2F415445A07AA5D4833BB92A3874A4
+ |   |   |--[+] [ 21]
+ |   |   |   |- Guid:70D814304D1535E66F011D8FCBC4FAA2
+ |   |   |--[+] [ 22]
+ |   |   |   |- Guid:792D7682403B1DCDD798698C142CCD29
+ |   |   |--[+] [ 23]
+ |   |   |   |- Guid:79B7DE6149FF860DA85B87A0D516AE3A
+ |   |   |--[+] [ 24]
+ |   |   |   |- Guid:7C51FF6946709420F344E583FE7EC95F
+ |   |   |--[+] [ 25]
+ |   |   |   |- Guid:7D2F7A32417823DB4DA280BE62265E2F
+ |   |   |--[+] [ 26]
+ |   |   |   |- Guid:7E10130B4FF0EF93208147AC477981A0
+ |   |   |--[+] [ 27]
+ |   |   |   |- Guid:81EA14324F4947290B42679D60A202D1
+ |   |   |--[+] [ 28]
+ |   |   |   |- Guid:827CF4124C67404D3416B287AFE960D9
+ |   |   |--[+] [ 29]
+ |   |   |   |- Guid:9004D7434A137BDFCA5C07AE49450948
+ |   |   |--[+] [ 30]
+ |   |   |   |- Guid:952447034BA97BB3CAC652AA96AD3980
+ |   |   |--[+] [ 31]
+ |   |   |   |- Guid:A009C2374498568BA4E476A67AA271B2
+ |   |   |--[+] [ 32]
+ |   |   |   |- Guid:A12A1EA543D8F5C75E4F2C8686A468CC
+ |   |   |--[+] [ 33]
+ |   |   |   |- Guid:A5BFE30345710A98C0E602A56B41931B
+ |   |   |--[+] [ 34]
+ |   |   |   |- Guid:A7E2D46C4CD9AFFCEE1F3ABEE4C47550
+ |   |   |--[+] [ 35]
+ |   |   |   |- Guid:AFE8C06549858C892CCA0A82A047F85E
+ |   |   |--[+] [ 36]
+ |   |   |   |- Guid:B4A5CD9640F0E46B0A8A2A85BE4AB795
+ |   |   |--[+] [ 37]
+ |   |   |   |- Guid:B5A718CB4D48356A0020C4A1037ADBC4
+ |   |   |--[+] [ 38]
+ |   |   |   |- Guid:BEA99CFE44D5D94E1DDEF7B15F65E26D
+ |   |   |--[+] [ 39]
+ |   |   |   |- Guid:BFC483D242C7BD1A3637C9947189C943
+ |   |   |--[+] [ 40]
+ |   |   |   |- Guid:C2A2CD3F4A0582AC24086E8A780027DB
+ |   |   |--[+] [ 41]
+ |   |   |   |- Guid:C675411B446930989FECC6BBB3064D1B
+ |   |   |--[+] [ 42]
+ |   |   |   |- Guid:C75D395B47FDB705ACDDD7B9C3F70CEE
+ |   |   |--[+] [ 43]
+ |   |   |   |- Guid:CBB295854968E5717235B1BCB0286C49
+ |   |   |--[+] [ 44]
+ |   |   |   |- Guid:CDC9A5EC415DD89BC3FB3E8FBE5C2FE8
+ |   |   |--[+] [ 45]
+ |   |   |   |- Guid:D83C88E248AE3FE59ED017A88908A183
+ |   |   |--[+] [ 46]
+ |   |   |   |- Guid:D8921D0044295CB705DFC792B7EF37E3
+ |   |   |--[+] [ 47]
+ |   |   |   |- Guid:EFBE1DF94628C299BDCF6F8EA7DD8BD9
+ |   |   |--[+] [ 48]
+ |   |   |   |- Guid:F79967034759351B49DCE6BCF6B47415
+ |   |--[+] ActorDescViews:
+ |   |   |- Guid:027E122741BC6C5398CF9882C887158C SpatiallyLoaded:false
+ |   |   |- Guid:033B21C74D066AA53078C486FD17E704 SpatiallyLoaded:false
+ |   |   |- Guid:070DD68A474B0183B7F8FD8E1B884CAA SpatiallyLoaded:false
+ |   |   |- Guid:0B8F33C6463606CC3A885D82A04DA4C6 SpatiallyLoaded:false
+ |   |   |- Guid:12DBDC0C47CF66C4046ABBAC8C031654 SpatiallyLoaded:false
+ |   |   |- Guid:17910FE74E82F136925A078B1B6657CF SpatiallyLoaded:false
+ |   |   |- Guid:1AC082C14BB7286C27CAC8A62388C3FE SpatiallyLoaded:false
+ |   |   |- Guid:1AE9EE424735324CFDE3DCB4B58F4CFA SpatiallyLoaded:false
+ |   |   |- Guid:20C412844386E6FC463D649E29670F56 SpatiallyLoaded:false
+ |   |   |- Guid:372E749E437220E22AFC5C999A65F551 SpatiallyLoaded:false
+ |   |   |- Guid:47D6D3C1457F5108E199B7BD4625AF01 SpatiallyLoaded:false
+ |   |   |- Guid:55E5DD714BB0B56EF1F364AFF22D2265 SpatiallyLoaded:false
+ |   |   |- Guid:634A93034D14E0AE79CB858B160D9676 SpatiallyLoaded:false
+ |   |   |- Guid:68B499E64C2427313341A9B087B81008 SpatiallyLoaded:false
+ |   |   |- Guid:6B2F415445A07AA5D4833BB92A3874A4 SpatiallyLoaded:false
+ |   |   |- Guid:70D814304D1535E66F011D8FCBC4FAA2 SpatiallyLoaded:false
+ |   |   |- Guid:792D7682403B1DCDD798698C142CCD29 SpatiallyLoaded:false
+ |   |   |- Guid:79B7DE6149FF860DA85B87A0D516AE3A SpatiallyLoaded:false
+ |   |   |- Guid:7D2F7A32417823DB4DA280BE62265E2F SpatiallyLoaded:false
+ |   |   |- Guid:7E10130B4FF0EF93208147AC477981A0 SpatiallyLoaded:false
+ |   |   |- Guid:81EA14324F4947290B42679D60A202D1 SpatiallyLoaded:false
+ |   |   |- Guid:827CF4124C67404D3416B287AFE960D9 SpatiallyLoaded:false
+ |   |   |- Guid:9004D7434A137BDFCA5C07AE49450948 SpatiallyLoaded:false
+ |   |   |- Guid:952447034BA97BB3CAC652AA96AD3980 SpatiallyLoaded:false
+ |   |   |- Guid:A009C2374498568BA4E476A67AA271B2 SpatiallyLoaded:false
+ |   |   |- Guid:A12A1EA543D8F5C75E4F2C8686A468CC SpatiallyLoaded:false
+ |   |   |- Guid:A5BFE30345710A98C0E602A56B41931B SpatiallyLoaded:false
+ |   |   |- Guid:A7E2D46C4CD9AFFCEE1F3ABEE4C47550 SpatiallyLoaded:false
+ |   |   |- Guid:B4A5CD9640F0E46B0A8A2A85BE4AB795 SpatiallyLoaded:false
+ |   |   |- Guid:B5A718CB4D48356A0020C4A1037ADBC4 SpatiallyLoaded:false
+ |   |   |- Guid:BFC483D242C7BD1A3637C9947189C943 SpatiallyLoaded:false
+ |   |   |- Guid:C2A2CD3F4A0582AC24086E8A780027DB SpatiallyLoaded:false
+ |   |   |- Guid:C675411B446930989FECC6BBB3064D1B SpatiallyLoaded:false
+ |   |   |- Guid:C75D395B47FDB705ACDDD7B9C3F70CEE SpatiallyLoaded:false
+ |   |   |- Guid:CBB295854968E5717235B1BCB0286C49 SpatiallyLoaded:false
+ |   |   |- Guid:CDC9A5EC415DD89BC3FB3E8FBE5C2FE8 SpatiallyLoaded:false
+ |   |   |- Guid:D83C88E248AE3FE59ED017A88908A183 SpatiallyLoaded:false
+ |   |   |- Guid:D8921D0044295CB705DFC792B7EF37E3 SpatiallyLoaded:false
+ |   |   |- Guid:EFBE1DF94628C299BDCF6F8EA7DD8BD9 SpatiallyLoaded:false
+ |   |   |- Guid:F79967034759351B49DCE6BCF6B47415 SpatiallyLoaded:false
+----------------------------------------------------------------------------------------------------------------
+Lvl_ThirdPerson - Persistent Level
+----------------------------------------------------------------------------------------------------------------
+[+] Content of Lvl_ThirdPerson Persistent Level
+ |- Always loaded Actor Count: 48 
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.AmbientSound_UAID_2811A82DF89C341303_1808164047
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/7/V4/95SKXTLWNYDZ4787KGXV93
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.ChaosDebugDrawActor_UAID_F4A475FF15A3736A02_1961891673
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/9/5G/29Z6AXUGZPZ0CXHLK2DICG
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.DirectionalLight_UAID_F4A475FF15A3736A02_1961932697
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/8/VS/XX060WNO6GEZU5BZQCLZPP
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.ExponentialHeightFog_UAID_F4A475FF15A3736A02_1961936700
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/E/96/RFQP83S9K0LC7IW8CXS6C0
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.Floor_UAID_2811A82DF89CEF0603_1791328232
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/9/25/CVJI07Z52L82BD1L30V98W
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.Floor_UAID_F4A475FF15A3736A02_1961940706
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/K5/NQBPXM7AM8N39CBW4ZT57P
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.PlayerStart_UAID_F4A475FF15A3736A02_1961960731
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/HY/Q7CPP7VHOXBAMAJI90W626
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.SkyAtmosphere_UAID_F4A475FF15A3736A02_1961927691
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/EE/HZ5WNBFZRJYQPUA6X8TVVT
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.SkyLight_UAID_F4A475FF15A3736A02_1961943709
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/AY/KLCRMXKI9WR2P0GDY96C36
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C371803_1718021855
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/E/RE/9GW8U03YI3SZ7W0JDFMNJ0
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C391803_1795702209
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/VA/92F1IQ0HKDRVPEQD52UPFI
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C391803_1897538212
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/8/6X/H02VI7C057G47IHCG92C4O
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C3B1803_1625456568
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/4W/LZHDN3IWY9GSLW5213Y0AB
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C3B1803_1721861571
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/Q0/NPU2SGFPKBWE0V0S50D1WK
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C3B1803_1772364572
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/GE/J79LYNEBYJ6XLH70HIZRMK
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C3B1803_1813285573
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/3/N0/X6N8QKTE3RNUZPYZMPWYHW
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C401803_2107209439
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/F/22/7L83MUOG64INMC6KB4MW6Z
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C411803_1077763616
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/9/1V/VS197XPQCDA41OKNCNQAUG
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C411803_1135942617
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/B/NO/KCQ14H767PFA5J4Y519ZB7
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C411803_1204074618
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/4/XL/YTIS9EQWMS9E4TKG0MCOOI
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C411803_1404820619
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/1/FF/VBFVA1EJMP7BWWT391P8YX
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89C411803_1423560620
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/7/0E/QU665HDB5LEVTSYOGGI496
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_1805196392
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/4/Z9/GQBPLNOYES3L4WG479S038
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_1930060393
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/9/GZ/H8SWXMDSZNHMVSNXGJJPEJ
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_1939674394
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/DN/W81IQ64TGHIV9CM5N80U0E
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_2000958396
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/16/ARU3X6J602O3MCU24X28YZ
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_2016946397
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/2/49/R29I6AXOH54D7RMADHSQWG
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB81503_2141341398
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/1J/QQB2473UHMGHYB2K72AD7R
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB91503_1167749576
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/34/QAOYX9PRD18GIMYH60HXNR
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_2811A82DF89CB91503_1176719577
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/AU/D1DWLK3I3VQL3TS112I5Q8
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961892675
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/25/3IO0LF8AOO4YLSEAEN2JO1
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961893676
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/13/EPTYZCFZWXT7Z7XYKZ88XK
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961894677
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/C/27/6ZCCZ1F7ZO6DM3C8OLVGTF
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961896680
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/2/TV/DYUIEBPX2N8UFXT326WX2O
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961898682
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/8/7A/C0UVMH95QVQO1KMTVK7MSB
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961899683
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/M3/6T1XG4EDG4ZEE1U9HMYL4C
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961923687
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/4/CQ/I205QOSSXONYWBP69RVMVA
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961929693
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/W9/ZAAGYIUQZ2W6WEO3HPXAX7
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961930695
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/8/0N/1OONKTGJMLVBN21M6JE59I
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961931696
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/7/JD/OCW0UZT4ANZZD9YHEAOMAP
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961934698
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/8/XH/SKCKQTQDTE8ZNW6C0FCBRO
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961945711
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/KG/ETKAO35ANVW90XFH3J8GJ2
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961946712
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/D/8U/VKFLMM0CV8ZCC0P3TQGTTM
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961948715
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/5/9M/BJR5SDQDQW7QDFFPNUUMNX
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961950718
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/7/XU/RW3P9HUUCOCG5TL3TPG6XF
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.StaticMeshActor_UAID_F4A475FF15A3736A02_1961957727
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/B/0L/IL99N1JAI1J4A2DFQBQL53
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.TargetPoint_UAID_2811A82DF89C4E0603_1728757920
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/2/HN/WBC37Z63DG29NHNXEJSHI5
+ |- Actor Path: /Game/ThirdPerson/Lvl_ThirdPerson.Lvl_ThirdPerson:PersistentLevel.VolumetricCloud_UAID_F4A475FF15A3736A02_1961900685
+ |- Actor Package: /Game/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/3/0N/NTRPN55OWWUSD03K29ZOSH
+
+----------------------------------------------------------------------------------------------------------------
+Lvl_ThirdPerson - Runtime Hash Set
+----------------------------------------------------------------------------------------------------------------
+

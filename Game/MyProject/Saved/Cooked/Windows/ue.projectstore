@@ -1,0 +1,20 @@
+{
+	"zenserver":
+	{
+		"islocalhost": true,
+		"hostname": "[::1]",
+		"remotehostnames": [
+			"10.122.67.51",
+			"hostname://Lenovo070702.edu-wlan-clients.teraa.local"
+		],
+		"hostport": 8558,
+		"hostauth":
+		{
+			"type": "password",
+			"username": "ue",
+			"password": "E2344F634CCC3A3127DE47BA431D93B9"
+		},
+		"projectid": "MyProject.0a792fbe",
+		"oplogid": "Windows"
+	}
+}
