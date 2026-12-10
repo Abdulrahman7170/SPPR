@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import config
@@ -38,6 +40,7 @@ class PlayerOut(ORM):
     coins: int
     total_coins_collected: int
     selected_character: str
+    is_admin: bool
     created_at: datetime
 
 
@@ -47,6 +50,13 @@ class PublicPlayerOut(BaseModel):
     best_score: int
     games_played: int
     created_at: datetime
+
+
+class StatsOut(BaseModel):
+    total_players: int
+    total_games: int
+    total_coins_collected: int
+    highest_score: int
 
 
 class TokenOut(BaseModel):
@@ -101,6 +111,7 @@ class UpgradeOut(ORM):
     price: int
     consumable: bool
     max_quantity: int
+    active: bool
 
 
 class CharacterOut(BaseModel):
@@ -202,3 +213,55 @@ class GameResultOut(BaseModel):
     coins_earned: int
     coins_balance: int
     new_highscore: bool
+
+
+# ---------- Beheer (admin) ----------
+Category = Literal["boost", "perk", "character"]
+
+
+class UpgradeIn(BaseModel):
+    code: str = Field(min_length=2, max_length=32, pattern=r"^[a-z0-9_]+$")
+    name: str = Field(min_length=1, max_length=64)
+    description: str = Field(default="", max_length=255)
+    category: Category = "boost"
+    effect: dict = Field(default_factory=dict)
+    price: int = Field(ge=0, le=1_000_000)
+    consumable: bool = True
+    max_quantity: int = Field(default=99, ge=1, le=999)
+    active: bool = True
+
+
+class UpgradeUpdateIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=64)
+    description: str | None = Field(default=None, max_length=255)
+    category: Category | None = None
+    effect: dict | None = None
+    price: int | None = Field(default=None, ge=0, le=1_000_000)
+    consumable: bool | None = None
+    max_quantity: int | None = Field(default=None, ge=1, le=999)
+    active: bool | None = None
+
+
+class AdminPlayerUpdateIn(BaseModel):
+    is_admin: bool | None = None
+    username: str | None = Field(default=None, min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
+    email: str | None = Field(default=None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class CoinsAdjustIn(BaseModel):
+    amount: int = Field(ge=-1_000_000, le=1_000_000, description="Positief = erbij, negatief = eraf")
+    reason: str = Field(default="admin", max_length=32)
+
+
+class GiveUpgradeIn(BaseModel):
+    code: str
+    quantity: int = Field(default=1, ge=1, le=99)
+
+
+class AdminScoreIn(BaseModel):
+    score: int = Field(ge=0, le=config.MAX_SCORE)
+    coins_collected: int = Field(default=0, ge=0, le=config.MAX_COINS_PER_GAME)
+    golden_coins_collected: int = Field(default=0, ge=0, le=config.MAX_COINS_PER_GAME)
+    duration_seconds: int | None = Field(default=None, ge=0, le=3600)
+    level: int = Field(default=1, ge=1, le=99)
+    add_coins_to_balance: bool = False

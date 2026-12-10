@@ -5,11 +5,19 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import config
 from app.database import get_db, utcnow
 from app.models import AuthToken, GameSession, Player
 from app.security import hash_token
 
 DB = Annotated[Session, Depends(get_db)]
+
+
+def apply_admin_list(db: Session, player: Player) -> None:
+    """Maakt een speler admin als zijn naam in ADMIN_USERNAMES staat."""
+    if not player.is_admin and player.username.lower() in config.ADMIN_USERNAMES:
+        player.is_admin = True
+        db.commit()
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -21,10 +29,20 @@ def get_current_player(
     tok = db.scalar(select(AuthToken).where(AuthToken.token_hash == hash_token(creds.credentials)))
     if tok is None or tok.expires_at < utcnow():
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token ongeldig of verlopen", headers={"WWW-Authenticate": "Bearer"})
+    apply_admin_list(db, tok.player)
     return tok.player
 
 
 CurrentPlayer = Annotated[Player, Depends(get_current_player)]
+
+
+def get_admin(player: CurrentPlayer) -> Player:
+    if not player.is_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Alleen voor beheerders (admin)")
+    return player
+
+
+AdminPlayer = Annotated[Player, Depends(get_admin)]
 
 
 def get_game_session(db: DB, x_game_token: Annotated[str, Header()]) -> GameSession:

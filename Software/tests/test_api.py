@@ -157,3 +157,133 @@ def test_update_account_and_logout(client):
     assert client.post("/auth/login", json={"username": "wijzig", "password": "nieuw123"}).status_code == 200
     assert client.post("/auth/logout", headers=auth).status_code == 204
     assert client.get("/players/me", headers=auth).status_code == 401
+
+
+def test_players_overview_and_stats(client):
+    a = register(client, "statsman")
+    play(client, a, 777, 33)
+    players = client.get("/players").json()
+    me = next(p for p in players if p["username"] == "statsman")
+    assert me["best_score"] == 777 and me["games_played"] == 1 and "email" not in me
+    assert players == sorted(players, key=lambda p: -p["best_score"])
+    st = client.get("/players/stats").json()
+    assert st["total_players"] >= 1 and st["total_coins_collected"] >= 33 and st["highest_score"] >= 777
+    assert "jump_boost" in {u["code"] for u in client.get("/shop/upgrades?category=boost").json()}
+
+
+def make_admin(name):
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.models import Player
+
+    with SessionLocal() as db:
+        db.scalar(select(Player).where(Player.username == name)).is_admin = True
+        db.commit()
+
+
+def test_admin_required(client):
+    auth = register(client, "gewoon")
+    assert client.get("/admin/players", headers=auth).status_code == 403
+    assert client.post("/admin/upgrades", headers=auth, json={"code": "x1", "name": "X", "price": 1}).status_code == 403
+    assert client.get("/players/me", headers=auth).json()["is_admin"] is False
+
+
+def test_admin_shop_crud(client):
+    admin = register(client, "beheerder")
+    make_admin("beheerder")
+    new = {"code": "shield", "name": "Schild", "price": 80, "category": "boost", "effect": {"duration_seconds": 10}}
+    r = client.post("/admin/upgrades", headers=admin, json=new)
+    assert r.status_code == 201 and r.json()["active"] is True
+    assert client.post("/admin/upgrades", headers=admin, json=new).status_code == 409
+    assert "shield" in {u["code"] for u in client.get("/shop/upgrades").json()}
+
+    r = client.patch("/admin/upgrades/shield", headers=admin, json={"price": 90, "description": "Beschermt je"})
+    assert r.json()["price"] == 90 and r.json()["description"] == "Beschermt je"
+
+    # uit de shop halen (zacht), daarna terugzetten, daarna permanent weg
+    assert client.delete("/admin/upgrades/shield", headers=admin).status_code == 204
+    assert "shield" not in {u["code"] for u in client.get("/shop/upgrades").json()}
+    assert "shield" in {u["code"] for u in client.get("/admin/upgrades", headers=admin).json()}
+    assert client.patch("/admin/upgrades/shield", headers=admin, json={"active": True}).json()["active"] is True
+    assert client.delete("/admin/upgrades/shield?permanent=true", headers=admin).status_code == 204
+    assert client.patch("/admin/upgrades/shield", headers=admin, json={"price": 1}).status_code == 404
+
+
+def test_admin_players_coins_upgrades_scores(client):
+    admin = register(client, "baas")
+    make_admin("baas")
+    target = register(client, "doelwit")
+    tid = client.get("/players/me", headers=target).json()["id"]
+
+    assert client.post(f"/admin/players/{tid}/coins", headers=admin, json={"amount": 500}).json()["coins"] == 500
+    assert client.post(f"/admin/players/{tid}/coins", headers=admin, json={"amount": -9999}).status_code == 409
+    owned = client.post(f"/admin/players/{tid}/upgrades", headers=admin, json={"code": "magnet", "quantity": 3}).json()
+    assert owned[0]["quantity"] == 3
+    assert client.delete(f"/admin/players/{tid}/upgrades/magnet", headers=admin).status_code == 204
+    assert client.get("/players/me/upgrades", headers=target).json() == []
+
+    s = client.post(f"/admin/players/{tid}/scores", headers=admin, json={"score": 1234, "coins_collected": 10, "add_coins_to_balance": True})
+    assert s.status_code == 201
+    assert client.get("/players/me/coins", headers=target).json()["coins"] == 510
+    assert client.delete(f"/admin/scores/{s.json()['id']}", headers=admin).status_code == 204
+    assert client.get("/players/me/scores", headers=target).json() == []
+
+    assert client.patch(f"/admin/players/{tid}", headers=admin, json={"is_admin": True}).json()["is_admin"] is True
+    me = client.get("/players/me", headers=admin).json()["id"]
+    assert client.delete(f"/admin/players/{me}", headers=admin).status_code == 409
+    assert client.delete(f"/admin/players/{tid}", headers=admin).status_code == 204
+    assert client.get(f"/players/{tid}").status_code == 404
+    assert client.get("/players/me", headers=target).status_code == 401  # token is mee verwijderd
+
+
+def test_player_deletes_own_things(client):
+    auth = register(client, "opruimer")
+    play(client, auth, 50, 200)  # sessie verwijst naar deze score
+    sid = client.get("/players/me/scores", headers=auth).json()[0]["id"]
+    assert client.delete(f"/players/me/scores/{sid}", headers=auth).status_code == 204
+    assert client.delete(f"/players/me/scores/{sid}", headers=auth).status_code == 404
+
+    client.post("/shop/upgrades/robot/buy", json={}, headers=auth)
+    client.put("/players/me/character", json={"code": "robot"}, headers=auth)
+    assert client.delete("/players/me/upgrades/robot", headers=auth).status_code == 204
+    assert client.get("/players/me", headers=auth).json()["selected_character"] == "default"
+
+    assert client.delete("/players/me", headers=auth).status_code == 204
+    assert client.post("/auth/login", json={"username": "opruimer", "password": "geheim123"}).status_code == 401
+
+
+def test_upgrade_schema_adds_missing_column(tmp_path):
+    import sqlite3
+
+    from sqlalchemy import create_engine, inspect
+
+    import app.database as database
+
+    path = tmp_path / "oud.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE players (id INTEGER PRIMARY KEY, username VARCHAR(32), email VARCHAR(255), "
+                "password_hash VARCHAR(255), coins INTEGER, total_coins_collected INTEGER, created_at DATETIME)")
+    con.commit()
+    con.close()
+    old_engine = database.engine
+    database.engine = create_engine(f"sqlite:///{path}")
+    try:
+        database.upgrade_schema()
+        cols = {c["name"] for c in inspect(database.engine).get_columns("players")}
+        assert {"is_admin", "selected_character"} <= cols
+    finally:
+        database.engine.dispose()
+        database.engine = old_engine
+
+
+def test_admin_usernames_env(client, monkeypatch):
+    from app import config
+    import uuid
+    naam = "baas" + uuid.uuid4().hex[:6]
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
+    h = register(client, naam.upper())
+    assert client.get("/players/me", headers=h).json()["is_admin"] is True
+    assert client.get("/admin/players", headers=h).status_code == 200
+    h2 = register(client, "gewoon" + uuid.uuid4().hex[:6])
+    assert client.get("/players/me", headers=h2).json()["is_admin"] is False

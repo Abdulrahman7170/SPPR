@@ -1,8 +1,8 @@
 """Gedeelde query's die door meerdere routers gebruikt worden."""
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import Player, PlayerUpgrade, Score
+from app.models import AuthToken, CoinTransaction, GameSession, Player, PlayerUpgrade, Score
 from app.schemas import OwnedUpgradeOut, UpgradeOut
 
 
@@ -32,3 +32,21 @@ def owned_upgrades(db: Session, player: Player) -> list[OwnedUpgradeOut]:
         OwnedUpgradeOut(upgrade=UpgradeOut.model_validate(r.upgrade), quantity=r.quantity, purchased_at=r.purchased_at)
         for r in rows
     ]
+
+
+def delete_score(db: Session, score: Score) -> None:
+    """Score verwijderen (ook de verwijzing vanuit een game-sessie)."""
+    db.execute(update(GameSession).where(GameSession.score_id == score.id).values(score_id=None))
+    db.delete(score)
+
+
+def delete_player(db: Session, player: Player) -> None:
+    """Speler en al zijn gegevens verwijderen."""
+    pid = player.id
+    db.execute(delete(GameSession).where(GameSession.player_id == pid))
+    db.execute(delete(CoinTransaction).where(CoinTransaction.player_id == pid))
+    db.execute(delete(AuthToken).where(AuthToken.player_id == pid))
+    db.execute(delete(PlayerUpgrade).where(PlayerUpgrade.player_id == pid))
+    db.execute(delete(Score).where(Score.player_id == pid))
+    db.expunge(player)
+    db.execute(delete(Player).where(Player.id == pid))

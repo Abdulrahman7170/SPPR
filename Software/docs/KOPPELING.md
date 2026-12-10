@@ -1,7 +1,9 @@
 # Koppeling: game ↔ API ↔ website
 
 Hoe de onderdelen van het SPPR-bord op elkaar aansluiten, per teamlid.
-Alle velden en voorbeelden staan ook live op http://localhost:8000/docs.
+**De API staat online: https://sppr-api.onrender.com** (alle velden en voorbeelden: https://sppr-api.onrender.com/docs).
+Game en website gebruiken allebei dit adres, dus iedereen ziet dezelfde spelers, scores en coins.
+Lokaal testen kan met `http://localhost:8000` (zie `Software/README.md`).
 
 ## Overzicht per Trello-kaart
 
@@ -40,9 +42,21 @@ Alle velden en voorbeelden staan ook live op http://localhost:8000/docs.
 
 ## Voor Jens & Abdulrahman (Vue)
 
-1. Kopieer [`clients/vue/api.js`](../clients/vue/api.js) naar `src/api.js`.
-2. Zet eventueel in `.env`: `VITE_API_URL=http://localhost:8000`.
-3. Voorbeeld "Speel"-knop:
+De website koppelen jullie zelf aan de API. Dat is in een paar stappen gedaan:
+
+1. Kopieer [`clients/vue/api.js`](../clients/vue/api.js) naar `Full-stack/coin-collector-website/src/api.js`.
+   Daarin staan kant-en-klare functies voor alles: `register`, `login`, `logout`, `getMe`, `getShop`, `buyUpgrade`,
+   `getMyUpgrades`, `getLeaderboard`, `getPlayers`, `getStats`, `startGame`, enz. Ze gebruiken standaard de online API.
+2. Gebruik ze in een pagina, bv. inloggen:
+   ```js
+   import { login } from "@/api";
+   await login(username.value, password.value);   // token wordt vanzelf onthouden
+   ```
+3. Wil je tegen een lokale API testen? Zet in `.env.local`: `VITE_API_URL=http://localhost:8000`.
+
+Probeer een endpoint eerst uit op https://sppr-api.onrender.com/docs, dan weet je wat je terugkrijgt.
+
+Zo werkt de Speel-knop:
 
 ```js
 import { startGame, waitForGameResult } from "@/api";
@@ -59,6 +73,11 @@ Foutmeldingen: `err.message` is een Nederlandse tekst van de API, `err.status` d
 (401 niet ingelogd, 402 niet genoeg coins, 403 personage niet gekocht, 409 al in gebruik).
 
 ## Voor Jarno (Unreal)
+
+> **Let op: het Unreal-project komt nu niet op GitHub.** In de `.gitignore` in de hoofdmap van de repo staat de regel `/Game/`,
+> waardoor alles in de map `Game` wordt overgeslagen. Wil je de game via GitHub delen, haal die regel dan weg.
+> `Binaries/`, `Intermediate/`, `Saved/` en `DerivedDataCache/` blijven overgeslagen. Bestanden boven 100 MB
+> weigert GitHub; gebruik daarvoor Git LFS (`git lfs track "*.uasset" "*.umap"`).
 
 ### 1. Token ophalen bij het opstarten
 
@@ -88,7 +107,7 @@ POST /game/join        Body: {"code": "ABC123"}
 → {"game_token": "...", "username": "koen", "character": "robot", "upgrades": [...], ...}
 ```
 
-Voor testen in de editor kun je ook in http://localhost:8000/docs een sessie starten en de `join_code` gebruiken.
+Voor testen in de editor kun je ook in https://sppr-api.onrender.com/docs een sessie starten en de `join_code` gebruiken.
 
 ### 2. Speler, personage en add-ons ophalen
 
@@ -133,7 +152,7 @@ Een sessie accepteert maar één eindscore.
 void UCoinGameInstance::SendFinalScore(int32 Score, int32 Coins, int32 GoldenCoins, int32 Level)
 {
     auto Req = FHttpModule::Get().CreateRequest();
-    Req->SetURL(TEXT("http://localhost:8000/game/session/finish"));
+    Req->SetURL(TEXT("https://sppr-api.onrender.com/game/session/finish"));
     Req->SetVerb(TEXT("POST"));
     Req->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
     Req->SetHeader(TEXT("X-Game-Token"), GameToken);

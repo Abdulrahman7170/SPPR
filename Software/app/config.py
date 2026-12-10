@@ -1,10 +1,18 @@
 """Instellingen, aan te passen via omgevingsvariabelen."""
 import os
 
-# SQLite standaard; voor MySQL bv. "mysql+pymysql://user:pass@localhost/sppr"
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./sppr.db")
+# SQLite standaard (lokaal). Online: PostgreSQL-link van Neon/Render, bv. "postgresql://user:pass@host/db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./sppr.db").strip()
+# Neon en Render geven "postgres://" of "postgresql://"; SQLAlchemy moet weten dat het psycopg (v3) is.
+for _prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(_prefix):
+        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(_prefix):]
+        break
 
 # Vue dev-servers die de API mogen aanroepen (komma-gescheiden)
+# Gebruikersnamen die vanzelf admin worden (komma-gescheiden), bv. "koen,jarno". Online: Render > Environment.
+ADMIN_USERNAMES = {u.strip().lower() for u in os.getenv("ADMIN_USERNAMES", "").split(",") if u.strip()}
+
 CORS_ORIGINS = [
     o.strip()
     for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",")

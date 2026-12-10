@@ -4,14 +4,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import config
-from app.database import Base, SessionLocal, engine
-from app.routers import auth, game, players, scores, shop
+from app.database import Base, SessionLocal, engine, upgrade_schema
+from app.routers import admin, auth, game, players, scores, shop
 from app.seed import seed_upgrades
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    upgrade_schema()
     with SessionLocal() as db:
         seed_upgrades(db)
     yield
@@ -32,7 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth.router, players.router, scores.router, shop.router, game.router):
+for r in (auth.router, players.router, scores.router, shop.router, game.router, admin.router):
     app.include_router(r)
 
 
