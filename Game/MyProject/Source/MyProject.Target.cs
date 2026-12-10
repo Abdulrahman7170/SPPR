@@ -1,12 +1,13 @@
 using UnrealBuildTool;
+using System.Collections.Generic;
 
-public class MyProjectClientTarget : TargetRules
+public class MyProjectTarget : TargetRules
 {
-	public MyProjectClientTarget(TargetInfo Target) : base(Target)
+	public MyProjectTarget(TargetInfo Target) : base(Target)
 	{
+		Type = TargetType.Game;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-		Type = TargetType.Client;
 		ExtraModuleNames.Add("MyProject");
 	}
 }
