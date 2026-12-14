@@ -22,7 +22,7 @@ from app.schemas import (
     UpgradeUpdateIn,
 )
 from app.seed import DEFAULT_CHARACTER
-from app.services import delete_player, delete_score, owned_upgrades
+from app.services import delete_player, delete_score, owned_upgrades, update_username
 
 router = APIRouter(prefix="/admin", tags=["Beheer (admin)"])
 
@@ -100,10 +100,8 @@ def all_players(_: AdminPlayer, db: DB):
 def update_player(player_id: int, data: AdminPlayerUpdateIn, _: AdminPlayer, db: DB):
     """Gebruikersnaam, e-mail of admin-status van een speler aanpassen."""
     p = _player_or_404(db, player_id)
-    if data.username and data.username.lower() != p.username.lower():
-        if db.scalar(select(Player).where(func.lower(Player.username) == data.username.lower())):
-            raise HTTPException(status.HTTP_409_CONFLICT, "Gebruikersnaam is al in gebruik")
-        p.username = data.username
+    if data.username is not None:
+        update_username(db, p, data.username)
     if data.email and data.email.lower() != p.email:
         if db.scalar(select(Player).where(func.lower(Player.email) == data.email.lower())):
             raise HTTPException(status.HTTP_409_CONFLICT, "E-mail is al in gebruik")

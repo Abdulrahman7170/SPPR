@@ -161,6 +161,52 @@ def test_update_account_and_logout(client):
     assert client.get("/players/me", headers=auth).status_code == 401
 
 
+def test_rename_keeps_player_scores_and_game_session(client):
+    auth = register(client, "oude_naam")
+    play(client, auth, 420, 12)
+    original = client.get("/players/me", headers=auth).json()
+    session = client.post("/game/sessions", json={}, headers=auth).json()
+    game = {"X-Game-Token": session["game_token"]}
+
+    updated = client.patch("/players/me", json={"username": "Nieuwe.Speler-1"}, headers=auth)
+    assert updated.status_code == 200
+    assert updated.json() == {**original, "username": "Nieuwe.Speler-1"}
+    assert client.get("/players/me", headers=auth).json() == updated.json()
+    assert client.get("/game/session", headers=game).json()["username"] == "Nieuwe.Speler-1"
+    board = client.get("/scores/leaderboard?limit=100").json()
+    entry = next(row for row in board if row["player_id"] == original["id"])
+    assert entry["username"] == "Nieuwe.Speler-1" and entry["best_score"] == 420
+
+    assert client.post("/auth/logout", headers=auth).status_code == 204
+    assert client.post("/auth/login", json={"username": "oude_naam", "password": "geheim123"}).status_code == 401
+    login = client.post("/auth/login", json={"username": "nieuwe.speler-1", "password": "geheim123"})
+    assert login.status_code == 200 and login.json()["player"] == updated.json()
+
+
+def test_rename_allows_changing_only_capitalization(client):
+    auth = register(client, "hoofdletters")
+    response = client.patch("/players/me", json={"username": "HoofdLetters"}, headers=auth)
+    assert response.status_code == 200 and response.json()["username"] == "HoofdLetters"
+    assert client.get("/players/me", headers=auth).json()["username"] == "HoofdLetters"
+
+
+def test_rename_rejects_another_players_name_case_insensitively(client):
+    auth = register(client, "speler_a")
+    register(client, "speler_b")
+    original = client.get("/players/me", headers=auth).json()
+    conflict = client.patch("/players/me", json={"username": "Speler_B", "email": "ander@test.nl"}, headers=auth)
+    assert conflict.status_code == 409
+    assert client.get("/players/me", headers=auth).json() == original
+
+
+def test_rename_requires_login_and_valid_username(client):
+    assert client.patch("/players/me", json={"username": "zonder_login"}).status_code == 401
+    auth = register(client, "geldige_naam")
+    for invalid in ("", "ab", "a" * 33, "met spatie", "naam@site.nl"):
+        assert client.patch("/players/me", json={"username": invalid}, headers=auth).status_code == 422
+    assert client.get("/players/me", headers=auth).json()["username"] == "geldige_naam"
+
+
 def test_players_overview_and_stats(client):
     a = register(client, "statsman")
     play(client, a, 777, 33)
@@ -283,9 +329,24 @@ def test_admin_usernames_env(client, monkeypatch):
     from app import config
     import uuid
     naam = "baas" + uuid.uuid4().hex[:6]
-    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
     h = register(client, naam.upper())
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
     assert client.get("/players/me", headers=h).json()["is_admin"] is True
     assert client.get("/admin/players", headers=h).status_code == 200
     h2 = register(client, "gewoon" + uuid.uuid4().hex[:6])
     assert client.get("/players/me", headers=h2).json()["is_admin"] is False
+
+
+def test_admin_name_stays_reserved_after_rename(client, monkeypatch):
+    from app import config
+
+    admin = register(client, "teamlid")
+    player = register(client, "andere_speler")
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {"teamlid"})
+    changed = client.patch("/players/me", json={"username": "nieuw_teamlid"}, headers=admin)
+    assert changed.status_code == 200 and changed.json()["is_admin"] is True
+    assert client.patch("/players/me", json={"username": "TeamLid"}, headers=player).status_code == 409
+    assert client.get("/players/me", headers=player).json()["is_admin"] is False
+    signup = {"username": "TEAMLID", "email": "tweede@test.nl", "password": "geheim123"}
+    assert client.post("/auth/register", json=signup).status_code == 409
+    assert client.patch("/players/me", json={"username": "TeamLid"}, headers=admin).status_code == 200

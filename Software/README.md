@@ -88,7 +88,7 @@ Ingelogd = header `Authorization: Bearer <access_token>`. Game = header `X-Game-
 | Account aanmaken | `POST /auth/register` `{username, email, password}` | iedereen |
 | Inloggen | `POST /auth/login` `{username, password}` (username mag ook e-mail zijn) | iedereen |
 | Uitloggen | `POST /auth/logout` | ingelogd |
-| Spelersgegevens / My account | `GET /players/me`, `PATCH /players/me` `{email?, password?, current_password?}` | ingelogd |
+| Spelersgegevens / My account | `GET /players/me`, `PATCH /players/me` `{username?, email?, password?, current_password?}` | ingelogd |
 | Dashboard | `GET /players/me/dashboard` | ingelogd |
 | Eerdere scores | `GET /players/me/scores?limit=20&offset=0` | ingelogd |
 | Coins | `GET /players/me/coins`, `GET /players/me/coins/history` | ingelogd |
@@ -112,6 +112,11 @@ Alles staat in de database (`sppr.db`) en is via de API te beheren.
 
 ### Wat elke speler zelf mag
 
+Onder **Mijn account → Spelersnaam → Wijzigen** kun je je gebruikersnaam aanpassen.
+De website stuurt bijvoorbeeld `{"username": "Speler_12"}` naar `PATCH /players/me`.
+Gebruik 3 tot 32 tekens uit `A-Z`, `a-z`, `0-9`, `_`, `.` en `-`. Ook een wijziging van alleen de hoofdletters is mogelijk.
+Bij een bezette of gereserveerde naam geeft de API status 409. Je blijft ingelogd en behoudt je scores, coins en upgrades.
+
 | Wat | Methode + pad |
 |---|---|
 | Eigen account verwijderen (met alle scores, coins en upgrades) | `DELETE /players/me` |
@@ -120,9 +125,10 @@ Alles staat in de database (`sppr.db`) en is via de API te beheren.
 
 ### Beheer (alleen admins)
 
-**Online (https://sppr-api.onrender.com):** wie zich registreert of inlogt met een naam uit `ADMIN_USERNAMES`
-wordt vanzelf admin. Die lijst staat bij Render > sppr-api > Environment (nu: `koen,jarno,jens,abdulrahman`, hoofdletters maken niet uit).
-Iemand toevoegen: zet de naam erbij en klik op *Save*. Een admin kan ook anderen admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
+**Online** krijgen bestaande accounts uit `ADMIN_USERNAMES` bij het inloggen beheerdersrechten.
+Voeg alleen de naam van een bestaand teamaccount toe onder Render → sppr-api → Environment.
+Namen op die lijst blijven na een naamswijziging gereserveerd. Nieuwe accounts en gewone spelers kunnen ze niet overnemen.
+Een admin kan ook anderen admin maken via `PATCH /admin/players/{id}` met `{"is_admin": true}`.
 
 **Lokaal** (eigen `sppr.db`), de persoon moet al een account hebben:
 
