@@ -1,0 +1,25 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\source\\myproject\\spprapiactions.cpp",
+        "ProvidedModule": "",
+        "PCH": "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\intermediate\\build\\win64\\x64\\myprojecteditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.valexpapi.cpp20.h.pch",
+        "Includes": [
+            "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\myproject\\definitions.myproject.h",
+            "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\source\\myproject\\spprapiactions.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttprequest.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpbase.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\engine\\classes\\kismet\\blueprintasyncactionbase.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\engine\\uht\\blueprintasyncactionbase.generated.h",
+            "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\source\\myproject\\spprapisubsystem.h",
+            "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\intermediate\\build\\win64\\unrealeditor\\inc\\myproject\\uht\\spprapisubsystem.generated.h",
+            "c:\\users\\jarno\\documents\\github\\sppr\\game\\myproject\\intermediate\\build\\win64\\unrealeditor\\inc\\myproject\\uht\\spprapiactions.generated.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\httpmodule.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponse.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponsecodes.inl",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponsecodes.inl"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

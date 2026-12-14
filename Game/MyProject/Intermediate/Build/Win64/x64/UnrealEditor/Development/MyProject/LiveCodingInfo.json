@@ -1,0 +1,10 @@
+{
+	"RemapUnityFiles": 
+	{
+		"Module.MyProject.gen.cpp.obj": [
+			"MyProject.init.gen.cpp.obj",
+			"SpprApiActions.gen.cpp.obj",
+			"SpprApiSubsystem.gen.cpp.obj"
+		]
+	}
+}

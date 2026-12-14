@@ -1,10 +1,8 @@
 {
 	"SourceFiles": [
-		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProject.Build.cs",
-		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProject.Target.cs",
-		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectClient.Target.cs",
-		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectEditor.Target.cs",
-		"C:\\Users\\Jarno\\Documents\\bewaren\\coin\\MyProject\\Intermediate\\Source\\MyProjectServer.Target.cs"
+		"C:\\Users\\Jarno\\Documents\\GitHub\\SPPR\\Game\\MyProject\\Source\\MyProject\\MyProject.Build.cs",
+		"C:\\Users\\Jarno\\Documents\\GitHub\\SPPR\\Game\\MyProject\\Source\\MyProject.Target.cs",
+		"C:\\Users\\Jarno\\Documents\\GitHub\\SPPR\\Game\\MyProject\\Source\\MyProjectEditor.Target.cs"
 	],
 	"EngineVersion": "5.8.2"
 }
