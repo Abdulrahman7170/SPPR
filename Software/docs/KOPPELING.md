@@ -74,101 +74,76 @@ Foutmeldingen: `err.message` is een Nederlandse tekst van de API, `err.status` d
 
 ## Voor Jarno (Unreal)
 
-> **Let op: het Unreal-project komt nu niet op GitHub.** In de `.gitignore` in de hoofdmap van de repo staat de regel `/Game/`,
-> waardoor alles in de map `Game` wordt overgeslagen. Wil je de game via GitHub delen, haal die regel dan weg.
-> `Binaries/`, `Intermediate/`, `Saved/` en `DerivedDataCache/` blijven overgeslagen. Bestanden boven 100 MB
-> weigert GitHub; gebruik daarvoor Git LFS (`git lfs track "*.uasset" "*.umap"`).
+In het project zit een kant-en-klare koppeling: de **SPPR-module** (`Game/MyProject/Source/MyProject/Sppr*`).
+Je hoeft niets van HTTP of JSON te weten: je gebruikt alleen Blueprint-blokken. Zoek in een Blueprint op **SPPR**.
 
-### 1. Token ophalen bij het opstarten
+### 0. Eenmalig: project openen
 
-Via de website start Windows de game als:
-`CoinCollector.exe "coincollector://start?token=XYZ"`
+1. `git pull` en dubbelklik op `Game/MyProject/MyProject.uproject`.
+2. Vraagt Unreal *"The following modules are missing or built with a different engine version... Rebuild?"* → **Yes**.
+   Dit compileert de module (een paar minuten).
+   Fout over Visual Studio? Installeer Visual Studio 2022 met de workload **Game development with C++**.
 
-- **Blueprint:** `Get Command Line` → `Split String` op `token=` → rechterdeel tot de eerste `"` of spatie.
-- **C++** (bv. in je GameInstance `Init()`):
+### 1. Speler koppelen: blok `Join With Code`
 
-```cpp
-FString Cmd = FCommandLine::Get();
-FString Token;
-int32 Idx = Cmd.Find(TEXT("token="));
-if (Idx != INDEX_NONE)
-{
-    Token = Cmd.Mid(Idx + 6);
-    int32 End;
-    if (Token.FindChar(TEXT('"'), End) || Token.FindChar(TEXT(' '), End) || Token.FindChar(TEXT('&'), End))
-        Token = Token.Left(End);
-}
-```
-
-Geen token (bv. gestart in de editor)? Toon dan een invoerveld voor de code van 6 tekens en doe:
+Maak een klein scherm (Widget Blueprint) met een tekstveld en een Start-knop. Bij **On Clicked** van de knop:
 
 ```
-POST /game/join        Body: {"code": "ABC123"}
-→ {"game_token": "...", "username": "koen", "character": "robot", "upgrades": [...], ...}
+Get Text (tekstveld) → To String → [Join With Code]  Code
+                                     ├─ Success → scherm weg (Remove from Parent), spelen
+                                     │             Loadout: Username, Character, SpeedMultiplier, ...
+                                     └─ Failed  → toon "Error" (bv. "Onbekende of verlopen code")
 ```
 
-Voor testen in de editor kun je ook in https://sppr-api.onrender.com/docs een sessie starten en de `join_code` gebruiken.
+De code van 6 tekens krijg je op de website na **Speel**, of voor testen op https://sppr-api.onrender.com/docs
+(**Authorize** → `POST /game/sessions` → `join_code`).
 
-### 2. Speler, personage en add-ons ophalen
+Gestart via de website-link (`coincollector://...`)? Gebruik dan eerst **`Join From Launch Link`** (bv. in de Level Blueprint bij BeginPlay):
+Success = meteen spelen, Failed = geen link, toon het code-scherm.
+
+### 2. Personage en boosts gebruiken: blok `Get Loadout`
+
+Overal in de game: **Get Game Instance → Get Subsystem (Sppr Api Subsystem) → Get Loadout**, en dan **Break SpprLoadout**:
+
+| Veld | Betekenis |
+|---|---|
+| `Username` | wie er speelt |
+| `Character` | `default`, `golden_skin` of `robot` |
+| `Upgrades` | codes van de meegenomen boosts |
+| `SpeedMultiplier` / `JumpMultiplier` / `CoinMultiplier` | 1 = normaal, 1.5 = 50% meer |
+| `ExtraSeconds` | extra tijd op de timer |
+| `MagnetRadius` | 0 = geen magneet |
+| `BoostDurationSeconds` | hoe lang de boosts werken |
+
+Bijvoorbeeld: `Max Walk Speed` van je character × `SpeedMultiplier`.
+`Is Joined` vertelt of de speler gekoppeld is. Codes en effecten staan in [`app/seed.py`](../app/seed.py).
+
+### 3. Score versturen: blok `Send Score` (mag later)
+
+Waar het potje eindigt (timer op 0, finish, game over):
 
 ```
-GET /game/session
-Header: X-Game-Token: <token>
+[Send Score]  Score, Coins, Golden Coins, Level   (Duration Seconds: optioneel, onder het pijltje)
+   ├─ Success → CoinsEarned, CoinsBalance, NewHighscore (handig voor het eindscherm)
+   └─ Failed  → Error
 ```
 
-```json
-{
-  "username": "koen",
-  "character": "golden_skin",
-  "loadout": ["magnet", "extra_time"],
-  "upgrades": [
-    {"code": "magnet", "category": "boost", "effect": {"radius": 500, "duration_seconds": 15}},
-    {"code": "extra_time", "category": "boost", "effect": {"extra_seconds": 10}}
-  ]
-}
-```
+Daarna staan de coins op het account en ziet de website de score. Een potje accepteert maar één score.
 
-Alle codes en effecten staan in [`app/seed.py`](../app/seed.py). Pas die aan als de game andere waarden nodig heeft.
-Personages: `default`, `golden_skin`, `robot`.
+### API-adres
 
-### 3. Eindscore insturen
+Standaard `https://sppr-api.onrender.com`. Lokaal testen: **Get Subsystem (Sppr Api Subsystem) → Set Base Url** = `http://localhost:8000`.
+
+<details><summary>Zonder de module (zelf HTTP-verzoeken doen)</summary>
 
 ```
-POST /game/session/finish
-Header: X-Game-Token: <token>
-Header: Content-Type: application/json
-Body: {"score": 230, "coins_collected": 41, "golden_coins_collected": 3, "duration_seconds": 60, "level": 1}
+POST /game/join              Body: {"code": "ABC123"}          → game_token + loadout
+GET  /game/session           Header: X-Game-Token: <token>     → loadout
+POST /game/session/finish    Header: X-Game-Token: <token>
+                             Body: {"score": 230, "coins_collected": 41, "golden_coins_collected": 3, "level": 1}
 ```
 
-Antwoord: `{"coins_earned": 41, "coins_balance": 141, "new_highscore": true, ...}`, handig voor het eindscherm.
-Een sessie accepteert maar één eindscore.
-
-**C++-voorbeeld** (zet `"HTTP", "Json", "JsonUtilities"` in `PublicDependencyModuleNames` van je `.Build.cs`):
-
-```cpp
-#include "HttpModule.h"
-#include "Interfaces/IHttpResponse.h"
-
-void UCoinGameInstance::SendFinalScore(int32 Score, int32 Coins, int32 GoldenCoins, int32 Level)
-{
-    auto Req = FHttpModule::Get().CreateRequest();
-    Req->SetURL(TEXT("https://sppr-api.onrender.com/game/session/finish"));
-    Req->SetVerb(TEXT("POST"));
-    Req->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
-    Req->SetHeader(TEXT("X-Game-Token"), GameToken);
-    Req->SetContentAsString(FString::Printf(
-        TEXT("{\"score\":%d,\"coins_collected\":%d,\"golden_coins_collected\":%d,\"duration_seconds\":60,\"level\":%d}"),
-        Score, Coins, GoldenCoins, Level));
-    Req->OnProcessRequestComplete().BindLambda([](FHttpRequestPtr, FHttpResponsePtr Res, bool bOk)
-    {
-        UE_LOG(LogTemp, Log, TEXT("Score verstuurd: %d %s"),
-            Res.IsValid() ? Res->GetResponseCode() : 0, Res.IsValid() ? *Res->GetContentAsString() : TEXT(""));
-    });
-    Req->ProcessRequest();
-}
-```
-
-Met Blueprints kan het ook met de gratis plugin **VaRest**: dezelfde URL, headers en body.
+</details>
 
 ## Eenmalig per pc: game-link activeren
 

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import * as api from '@/api'
 import CoinShopView from '../views/CoinShopView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import LoginView from '../views/LoginView.vue'
@@ -17,21 +18,25 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: DashboardView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/coin-shop',
       name: 'coin-shop',
       component: CoinShopView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/my-upgrades',
       name: 'my-upgrades',
       component: MyUpgradesView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/my-account',
       name: 'my-account',
       component: MyAccountView,
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',
@@ -44,6 +49,12 @@ const router = createRouter({
       component: RegisterView,
     },
   ],
+})
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && api.getToken() == null) {
+    return '/login'
+  }
 })
 
 export default router

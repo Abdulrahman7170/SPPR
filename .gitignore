@@ -90,3 +90,5 @@ Platforms/HoloLens/Config/HoloLensEngine.ini
 *.ushaderbytecode
 *.ucas
 *.pdb
+# Door Unreal gemaakte kopie van de bouwbestanden (botst met Game/MyProject/Source)
+**/Intermediate/Source/
