@@ -52,7 +52,10 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && api.getToken() == null) {
+  const token = api.getToken()
+  const hasToken = token && token !== 'undefined' && token !== 'null'
+
+  if (to.meta.requiresAuth && !hasToken) {
     return '/login'
   }
 })

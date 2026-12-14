@@ -28,6 +28,7 @@ class LoginIn(BaseModel):
 
 
 class PlayerUpdateIn(BaseModel):
+    username: str | None = Field(default=None, min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
     email: str | None = Field(default=None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str | None = Field(default=None, min_length=6, max_length=128)
     current_password: str | None = None  # verplicht bij wachtwoord wijzigen

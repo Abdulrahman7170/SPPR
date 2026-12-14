@@ -152,9 +152,11 @@ def test_leaderboard_dashboard_profile(client):
 
 def test_update_account_and_logout(client):
     auth = register(client, "wijzig")
+    assert client.patch("/players/me", json={"username": "nieuwe_naam"}, headers=auth).status_code == 200
+    assert client.post("/auth/login", json={"username": "nieuwe_naam", "password": "geheim123"}).status_code == 200
     assert client.patch("/players/me", json={"password": "nieuw123"}, headers=auth).status_code == 400
     assert client.patch("/players/me", json={"password": "nieuw123", "current_password": "geheim123"}, headers=auth).status_code == 200
-    assert client.post("/auth/login", json={"username": "wijzig", "password": "nieuw123"}).status_code == 200
+    assert client.post("/auth/login", json={"username": "nieuwe_naam", "password": "nieuw123"}).status_code == 200
     assert client.post("/auth/logout", headers=auth).status_code == 204
     assert client.get("/players/me", headers=auth).status_code == 401
 

@@ -59,7 +59,11 @@ def get_me(player: CurrentPlayer):
 
 @router.patch("/me", response_model=PlayerOut)
 def update_me(data: PlayerUpdateIn, player: CurrentPlayer, db: DB):
-    """E-mail en/of wachtwoord wijzigen."""
+    """Gebruikersnaam, e-mail en/of wachtwoord wijzigen."""
+    if data.username is not None and data.username != player.username:
+        if db.scalar(select(Player).where(func.lower(Player.username) == data.username.lower())):
+            raise HTTPException(status.HTTP_409_CONFLICT, "Gebruikersnaam is al in gebruik")
+        player.username = data.username
     if data.email is not None and data.email.lower() != player.email:
         if db.scalar(select(Player).where(func.lower(Player.email) == data.email.lower())):
             raise HTTPException(status.HTTP_409_CONFLICT, "E-mail is al in gebruik")
