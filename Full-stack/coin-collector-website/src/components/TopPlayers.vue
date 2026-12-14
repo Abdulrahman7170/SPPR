@@ -13,12 +13,17 @@ const topPlayers = computed(() =>
 )
 
 onMounted(async () => {
-  try {
+  try 
+  {
     players.value = await getPlayers()
-  } catch (e) {
+  } 
+  catch (e) 
+  {
     console.error('Fout bij ophalen spelers:', e)
     error.value = e.message
-  } finally {
+  } 
+  finally 
+  {
     loading.value = false
   }
 })
