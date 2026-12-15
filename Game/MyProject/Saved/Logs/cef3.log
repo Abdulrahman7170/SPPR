@@ -1,62 +1,29 @@
-[21864:8112:1208/115013.308:WARNING:chrome_main_delegate.cc(745)] This is Chrome version 128.0.6613.138 (not a warning)
-[21864:15500:1208/115013.551:ERROR:google_update_settings.cc(265)] Failed opening key Software\Chromium to set usagestats; result: 5
-[21864:8112:1208/115013.676:WARNING:account_consistency_mode_manager.cc(77)] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
-[32264:29020:1208/115014.782:WARNING:frame_impl.cc(430)] virtual CefFrameImpl::SendProcessMessage sent to detached frame 5-4469C1B1CBEDFE9A0E11F0E2E8FE12A5 will be ignored
-[22080:29904:1208/115016.174:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[22080:11416:1208/115016.248:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[22080:11416:1208/115016.251:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[22080:11416:1208/115016.260:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[21864:26336:1208/115016.687:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,9]
-[27452:14728:1208/115016.697:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115016.697:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115016.697:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[27452:14728:1208/115016.702:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[22080:11416:1208/115016.702:WARNING:stun_port.cc(442)] Port[1665400:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.704:WARNING:stun_port.cc(442)] Port[2761400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.704:WARNING:stun_port.cc(442)] Port[2761c00:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.704:WARNING:stun_port.cc(442)] Port[1665400:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.704:WARNING:stun_port.cc(442)] Port[2761400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.704:WARNING:stun_port.cc(442)] Port[2761c00:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[27452:14728:1208/115016.705:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[27452:14728:1208/115016.705:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[27452:14728:1208/115016.705:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[22080:11416:1208/115016.705:WARNING:stun_port.cc(442)] Port[1665400:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.705:WARNING:stun_port.cc(442)] Port[2761400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[22080:11416:1208/115016.705:WARNING:stun_port.cc(442)] Port[2761c00:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[21864:8112:1208/115016.794:WARNING:browser_info.cc(345)] Returning a speculative frame for [9,9]
-[21864:8112:1208/115016.794:WARNING:browser_info.cc(345)] Returning a speculative frame for [9,9]
-[21864:8112:1208/115016.794:WARNING:browser_info.cc(345)] Returning a speculative frame for [9,9]
-[21864:8112:1208/115016.795:WARNING:browser_info.cc(345)] Returning a speculative frame for [9,9]
-[21864:26336:1208/115016.802:WARNING:browser_info.cc(345)] Returning a speculative frame for [9,9]
-[25384:22860:1208/115017.074:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[25384:8792:1208/115017.170:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[25384:8792:1208/115017.170:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[25384:8792:1208/115017.171:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[27452:14728:1208/115017.228:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115017.228:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115017.228:WARNING:host_resolver_dns_task.cc(863)] Address list empty after RFC3484 sort
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun1.l.google.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.cloudflare.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[27452:14728:1208/115017.230:ERROR:socket_manager.cc(147)] Failed to resolve address for stun.l.google.com., errorcode: -105
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e91c00:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e93400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1fd0000:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e91c00:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e93400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1fd0000:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e91c00:0:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1e93400:1:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:8792:1208/115017.230:WARNING:stun_port.cc(442)] Port[1fd0000:2:1:0:host:Net[any:0:0:0:x:x:x:x:x/0:Wildcard:id=0]]: StunPort: stun host lookup received error -1
-[25384:22860:1208/115019.732:WARNING:codec.cc(525)] Explicitly added H264 constrained baseline to list of supported formats.
-[21864:8112:1208/115027.300:WARNING:pref_notifier_impl.cc(41)] Pref observer for media_router.cast_allow_all_ips found at shutdown.
+[29444:29448:1215/133859.141:WARNING:chrome_main_delegate.cc(745)] This is Chrome version 128.0.6613.138 (not a warning)
+[29444:27596:1215/133859.416:ERROR:google_update_settings.cc(265)] Failed opening key Software\Chromium to set usagestats; result: 5
+[29444:29448:1215/133859.538:WARNING:account_consistency_mode_manager.cc(77)] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[26352:3100:1215/133901.710:WARNING:frame_impl.cc(430)] virtual CefFrameImpl::SendProcessMessage sent to detached frame 5-8FFFB83A2067E67829CE8AF380C09E31 will be ignored
+[29444:17556:1215/133917.467:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,11]
+[29444:29448:1215/133917.642:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,11]
+[29444:29448:1215/133917.643:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,11]
+[29444:29448:1215/133917.643:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,11]
+[29444:29448:1215/133917.643:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,11]
+[29444:29448:1215/133917.662:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,14]
+[29444:29448:1215/133917.662:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,14]
+[29444:29448:1215/133917.662:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,14]
+[29444:29448:1215/133917.663:WARNING:browser_info.cc(345)] Returning a speculative frame for [7,14]
+[13184:20732:1215/133917.923:WARNING:angle_platform_impl.cc(49)] HLSLCompiler.cpp:250 (rx::HLSLCompiler::compileToBinary): 
+C:\fakepath(103,1-6): warning X4000: use of potentially uninitialized variable (dyn_index_vec4_float4_int)
+
+[13184:9000:1215/133918.102:WARNING:angle_platform_impl.cc(49)] HLSLCompiler.cpp:250 (rx::HLSLCompiler::compileToBinary): 
+C:\fakepath(136,1): warning X4000: use of potentially uninitialized variable (f_i_int_int_int2)
+C:\fakepath(138,1): warning X4000: use of potentially uninitialized variable (f_i_int_int_int2)
+C:\fakepath(174,1): warning X4000: use of potentially uninitialized variable (f_u_int_int_int)
+
+[13184:17404:1215/133918.859:WARNING:angle_platform_impl.cc(49)] HLSLCompiler.cpp:250 (rx::HLSLCompiler::compileToBinary): 
+C:\fakepath(166,1): warning X4000: use of potentially uninitialized variable (f_renderMipMapLevel_int)
+
+[13184:9000:1215/133919.196:WARNING:angle_platform_impl.cc(49)] HLSLCompiler.cpp:250 (rx::HLSLCompiler::compileToBinary): 
+C:\fakepath(303,1): warning X4000: use of potentially uninitialized variable (f_computeTaa)
+
+[29444:29448:1215/133922.004:WARNING:capture_device_ranking.h(255)] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
+[29444:29448:1215/133922.004:WARNING:capture_device_ranking.h(255)] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
