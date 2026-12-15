@@ -27,3 +27,4 @@ C:\fakepath(303,1): warning X4000: use of potentially uninitialized variable (f_
 
 [29444:29448:1215/133922.004:WARNING:capture_device_ranking.h(255)] Can't initialize the value of media.audio_input.user_preference_ranking because media.default_audio_capture_device isn't registered or is empty
 [29444:29448:1215/133922.004:WARNING:capture_device_ranking.h(255)] Can't initialize the value of media.video_input.user_preference_ranking because media.default_video_capture_Device isn't registered or is empty
+[29444:29448:1215/140407.177:WARNING:pref_notifier_impl.cc(41)] Pref observer for media_router.cast_allow_all_ips found at shutdown.
