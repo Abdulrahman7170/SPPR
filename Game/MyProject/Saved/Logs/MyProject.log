@@ -3034,3 +3034,6 @@ LogConfig: Set CVar [[r.VRS.ContrastAdaptiveShading:1]]
 [2026.12.15-10.29.27:229][  5]LogContentValidation:   /Script/MutableValidation.AssetValidator_CustomizableObjects : 0
 [2026.12.15-10.29.27:229][  5]LogContentValidation:   /Script/MutableValidation.AssetValidator_ReferencedCustomizableObjects : 0
 [2026.12.15-10.29.27:258][  5]LogSourceControl: Display: Uncontrolled Changelist persistency file saved ../../../../../../Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Saved/SourceControl/UncontrolledChangelists.json
+[2026.12.15-10.31.41:207][646]LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 640.291931
+[2026.12.15-10.31.42:213][649]LogEOSSDK: LogEOS: SDK Config Product Update Request Completed - No Change
+[2026.12.15-10.31.42:213][649]LogEOSSDK: LogEOS: ScheduleNextSDKConfigDataUpdate - Time: 640.964966, Update Interval: 338.524719
