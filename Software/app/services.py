@@ -1,9 +1,30 @@
 """Gedeelde query's die door meerdere routers gebruikt worden."""
+from fastapi import HTTPException, status
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import config
 from app.models import AuthToken, CoinTransaction, GameSession, Player, PlayerUpgrade, Score
 from app.schemas import OwnedUpgradeOut, UpgradeOut
+
+
+def update_username(db: Session, player: Player, username: str) -> None:
+    """Wijzig de naam binnen de lopende transactie, met behoud van het spelers-ID."""
+    if username == player.username:
+        return
+    name = username.lower()
+    if name in config.ADMIN_USERNAMES and not player.is_admin:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Deze gebruikersnaam is gereserveerd")
+    if db.scalar(select(Player.id).where(Player.id != player.id, func.lower(Player.username) == name)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Gebruikersnaam is al in gebruik")
+    player.username = username
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        # Een andere speler kan de naam net na de controle hebben opgeslagen.
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Gebruikersnaam is al in gebruik") from exc
 
 
 def best_score(db: Session, player_id: int) -> int:

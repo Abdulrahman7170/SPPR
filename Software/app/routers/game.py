@@ -9,16 +9,23 @@ Flow (zie docs/KOPPELING.md):
 5. Website -> GET /game/sessions/{id}                       => ziet dat het potje klaar is + score
 """
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app import config
 from app.database import utcnow
 from app.deps import DB, CurrentGameSession, CurrentPlayer
-from app.models import CoinTransaction, GameSession, PlayerUpgrade, Score, Upgrade
+from app.models import (
+    CoinTransaction,
+    GameSession,
+    Player,
+    PlayerUpgrade,
+    Score,
+    Upgrade,
+)
 from app.schemas import (
     GameJoinIn,
     GameJoinOut,
@@ -47,30 +54,52 @@ def _new_join_code(db: DB) -> str:
 
 def _session_out(db: DB, gs: GameSession) -> dict:
     ups = db.scalars(select(Upgrade).where(Upgrade.code.in_(gs.loadout))).all() if gs.loadout else []
-    return dict(
-        session_id=gs.id, player_id=gs.player_id, username=gs.player.username, status=gs.status,
-        character=gs.character, loadout=gs.loadout,
-        upgrades=[UpgradeOut.model_validate(u) for u in ups], expires_at=gs.expires_at,
-    )
+    return {
+        "session_id": gs.id,
+        "player_id": gs.player_id,
+        "username": gs.player.username,
+        "status": gs.status,
+        "character": gs.character,
+        "loadout": gs.loadout,
+        "upgrades": [UpgradeOut.model_validate(u) for u in ups],
+        "expires_at": gs.expires_at,
+    }
 
 
 @router.post("/sessions", response_model=GameStartOut, status_code=status.HTTP_201_CREATED)
 def start_game(data: GameStartIn, player: CurrentPlayer, db: DB):
     """Nieuw potje starten (vanaf de website, of vanuit de game na inloggen).
     Gekozen boosts/perks gaan 1 omlaag in voorraad. Het gekozen personage gaat automatisch mee."""
-    owned = {
-        pu.upgrade.code: pu
-        for pu in db.scalars(select(PlayerUpgrade).where(PlayerUpgrade.player_id == player.id, PlayerUpgrade.quantity > 0))
-    }
+    selected = select(Upgrade).join(PlayerUpgrade).where(
+        PlayerUpgrade.player_id == player.id,
+        PlayerUpgrade.quantity > 0,
+        Upgrade.code.in_(data.use_upgrades),
+    )
+    owned = {u.code: u for u in db.scalars(selected)} if data.use_upgrades else {}
     loadout: list[str] = []
     for code in dict.fromkeys(data.use_upgrades):  # dubbele codes negeren
-        pu = owned.get(code)
-        if pu is None:
+        upgrade = owned.get(code)
+        if upgrade is None:
             raise HTTPException(status.HTTP_409_CONFLICT, f"Je hebt geen '{code}'")
-        if not pu.upgrade.consumable:
+        if not upgrade.consumable:
             continue  # personages gaan via `character`
-        pu.quantity -= 1
         loadout.append(code)
+
+    # Verbruik elke boost maar één keer. De vaste volgorde voorkomt dat twee starts
+    # met dezelfde boosts in verschillende volgorde op elkaar blijven wachten.
+    for code in sorted(loadout):
+        used = db.scalar(
+            update(PlayerUpgrade)
+            .where(
+                PlayerUpgrade.player_id == player.id,
+                PlayerUpgrade.upgrade_id == owned[code].id,
+                PlayerUpgrade.quantity > 0,
+            )
+            .values(quantity=PlayerUpgrade.quantity - 1)
+            .returning(PlayerUpgrade.id)
+        )
+        if used is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"Je hebt geen '{code}'")
 
     token = new_token()
     gs = GameSession(
@@ -106,37 +135,81 @@ def session_status(session_id: int, player: CurrentPlayer, db: DB):
 @router.post("/join", response_model=GameJoinOut)
 def join_with_code(data: GameJoinIn, db: DB):
     """Voor de game: code van de website intypen => game_token. Een code werkt één keer."""
-    gs = db.scalar(select(GameSession).where(GameSession.join_code == data.code.strip().upper()))
-    if gs is None or gs.status != "started" or gs.expires_at < utcnow():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Code onbekend of verlopen")
     token = new_token()
-    gs.token_hash = hash_token(token)  # nieuw token; eventueel oud token vervalt
-    gs.join_code = None
+    # Controleren en innemen in één opdracht, ook bij twee gelijktijdige aanmeldingen.
+    gs = db.scalar(
+        update(GameSession)
+        .where(
+            GameSession.join_code == data.code.strip().upper(),
+            GameSession.status == "started",
+            GameSession.expires_at > utcnow(),
+        )
+        .values(token_hash=hash_token(token), join_code=None)
+        .returning(GameSession)
+    )
+    if gs is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Code onbekend of verlopen")
+    result = GameJoinOut(**_session_out(db, gs), game_token=token)
     db.commit()
-    return GameJoinOut(**_session_out(db, gs), game_token=token)
+    return result
+
+
+def _check_active(gs: GameSession, now: datetime) -> None:
+    if gs.status != "started":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Deze sessie is al afgerond")
+    if gs.expires_at <= now:
+        raise HTTPException(status.HTTP_410_GONE, "Sessie is verlopen")
 
 
 @router.get("/session", response_model=GameSessionOut)
 def get_session(gs: CurrentGameSession, db: DB):
     """Voor de game: wie speelt er, met welk personage en welke add-ons (incl. effect-waarden)."""
+    _check_active(gs, utcnow())
     return _session_out(db, gs)
 
 
 @router.post("/session/finish", response_model=GameResultOut)
 def finish_session(data: GameResultIn, gs: CurrentGameSession, db: DB):
     """Voor de game: eindscore insturen. Kan maar één keer per sessie."""
-    if gs.status != "started":
-        raise HTTPException(status.HTTP_409_CONFLICT, "Deze sessie is al afgerond")
-    if gs.expires_at < utcnow():
-        raise HTTPException(status.HTTP_410_GONE, "Sessie is verlopen")
+    finished_at = utcnow()
+    _check_active(gs, finished_at)
     if data.golden_coins_collected > data.coins_collected:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "golden_coins_collected kan niet hoger zijn dan coins_collected")
 
-    player = gs.player
-    previous_best = db.scalar(select(func.max(Score.score)).where(Score.player_id == player.id))
+    # Sinds de tokencontrole kan een andere client de code of de score hebben ingestuurd.
+    # Alleen de winnaar van deze update mag de score en het saldo in dezelfde transactie opslaan.
+    claimed = db.scalar(
+        update(GameSession)
+        .where(
+            GameSession.id == gs.id,
+            GameSession.token_hash == gs.token_hash,
+            GameSession.status == "started",
+            GameSession.expires_at > finished_at,
+        )
+        .values(status="finished", finished_at=finished_at, join_code=None)
+        .returning(GameSession.id)
+    )
+    if claimed is None:
+        if db.scalar(select(GameSession.token_hash).where(GameSession.id == gs.id)) != gs.token_hash:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Onbekend game-token")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Deze sessie is al afgerond")
+
+    # Ook twee verschillende potjes van dezelfde speler mogen geen coins overschrijven.
+    balance = db.scalar(
+        update(Player)
+        .where(Player.id == gs.player_id)
+        .values(
+            coins=Player.coins + data.coins_collected,
+            total_coins_collected=Player.total_coins_collected + data.coins_collected,
+        )
+        .returning(Player.coins)
+    )
+    if balance is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Speler niet gevonden")
+    previous_best = db.scalar(select(func.max(Score.score)).where(Score.player_id == gs.player_id))
 
     score = Score(
-        player_id=player.id,
+        player_id=gs.player_id,
         score=data.score,
         coins_collected=data.coins_collected,
         golden_coins_collected=data.golden_coins_collected,
@@ -144,23 +217,18 @@ def finish_session(data: GameResultIn, gs: CurrentGameSession, db: DB):
         level=data.level,
     )
     db.add(score)
-    player.coins += data.coins_collected
-    player.total_coins_collected += data.coins_collected
     db.flush()
     if data.coins_collected:
         db.add(CoinTransaction(
-            player_id=player.id, amount=data.coins_collected, reason="game",
-            reference=f"session:{gs.id}", balance_after=player.coins,
+            player_id=gs.player_id, amount=data.coins_collected, reason="game",
+            reference=f"session:{gs.id}", balance_after=balance,
         ))
-    gs.status = "finished"
-    gs.finished_at = utcnow()
     gs.score_id = score.id
-    gs.join_code = None
     db.commit()
 
     return GameResultOut(
         score=ScoreOut.model_validate(score),
         coins_earned=data.coins_collected,
-        coins_balance=player.coins,
+        coins_balance=balance,
         new_highscore=previous_best is None or data.score > previous_best,
     )

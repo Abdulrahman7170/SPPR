@@ -35,6 +35,7 @@ private:
 	TWeakObjectPtr<UObject> WorldContext;
 	FString Code;
 	FString LaunchToken;
+	int32 Revision = 0;
 	void OnResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bOk);
 	void Finish(bool bSuccess, const FSpprLoadout& Loadout, const FString& Error);
 };
@@ -57,6 +58,7 @@ public:
 private:
 	TWeakObjectPtr<UObject> WorldContext;
 	int32 Score = 0, Coins = 0, GoldenCoins = 0, Level = 1, DurationSeconds = 0;
+	int32 Revision = 0;
 	void OnResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bOk);
 	void Finish(bool bSuccess, int32 Earned, int32 Balance, bool bHighscore, const FString& Error);
 };

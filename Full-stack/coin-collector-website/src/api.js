@@ -15,11 +15,9 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
 
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const options = { method, headers };
+  if (body !== undefined) options.body = JSON.stringify(body);
+  const res = await fetch(`${API_URL}${path}`, options);
   if (res.status === 401 && auth) localStorage.removeItem(TOKEN_KEY); // token verlopen
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
@@ -55,7 +53,7 @@ export async function logout() {
 }
 export const getMe = () => request("/players/me");
 export const updateMe = (changes) => request("/players/me", { method: "PATCH", body: changes });
-// changes: { email } of { password, current_password }
+// changes: { username }, { email } of { password, current_password }
 
 // ---------- Dashboard ----------
 export const getDashboard = () => request("/players/me/dashboard");
@@ -118,10 +116,16 @@ export const admin = {
 
 // ---------- Game starten vanuit de website ----------
 // useUpgrades: codes van boosts/perks die de speler dit potje wil inzetten, bv. ["magnet"]
-// Geeft { session_id, join_code, launch_url, ... }. Toon join_code op het scherm als reserve.
+// Geef de sessie ook terug als de browser het openen van de game blokkeert.
 export async function startGame(useUpgrades = []) {
   const session = await request("/game/sessions", { method: "POST", body: { use_upgrades: useUpgrades } });
-  window.location.href = session.launch_url; // opent de game via coincollector://
+  if (session.launch_url?.startsWith("coincollector://start?token=")) {
+    try {
+      window.location.href = session.launch_url;
+    } catch {
+      // De speler kan de eenmalige code in de game invoeren.
+    }
+  }
   return session;
 }
 export const getGameStatus = (sessionId) => request(`/game/sessions/${sessionId}`);

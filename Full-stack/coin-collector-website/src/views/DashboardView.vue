@@ -1,9 +1,9 @@
 <script setup>
-import TotalPlayers from '../components/TotalPlayers.vue'
-import TotalCoins from '../components/TotalCoins.vue'
-import PlayerList from '../components/PlayerList.vue'
-import TopPlayers from '../components/TopPlayers.vue'
-import ScoreChart from '../components/ScoreChart.vue'
+import TotalPlayers from '../components/Admin/TotalPlayers.vue'
+import TotalCoins from '../components/Admin/TotalCoins.vue'
+import PlayerList from '../components/Admin/PlayerList.vue'
+import TopPlayers from '../components/Admin/TopPlayers.vue'
+import ScoreChart from '../components/Admin/ScoreChart.vue'
 </script>
 
 <template>

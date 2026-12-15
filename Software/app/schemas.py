@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import config
 
-USERNAME = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
+Username = Annotated[str, Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")]
 EMAIL = Field(max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PASSWORD = Field(min_length=6, max_length=128)
 
@@ -17,7 +17,7 @@ class ORM(BaseModel):
 
 # ---------- Auth / spelers ----------
 class RegisterIn(BaseModel):
-    username: str = USERNAME
+    username: Username
     email: str = EMAIL
     password: str = PASSWORD
 
@@ -28,6 +28,7 @@ class LoginIn(BaseModel):
 
 
 class PlayerUpdateIn(BaseModel):
+    username: Username | None = None
     email: str | None = Field(default=None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str | None = Field(default=None, min_length=6, max_length=128)
     current_password: str | None = None  # verplicht bij wachtwoord wijzigen
@@ -244,7 +245,7 @@ class UpgradeUpdateIn(BaseModel):
 
 class AdminPlayerUpdateIn(BaseModel):
     is_admin: bool | None = None
-    username: str | None = Field(default=None, min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
+    username: Username | None = None
     email: str | None = Field(default=None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 

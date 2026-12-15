@@ -1,5 +1,7 @@
 import os
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db")
 
@@ -53,6 +55,7 @@ def test_game_flow_scores_and_coins(client):
     res = client.post("/game/session/finish", headers=game,
                       json={"score": 150, "coins_collected": 60, "golden_coins_collected": 5}).json()
     assert res["coins_balance"] == 60 and res["new_highscore"] is True
+    assert client.get("/game/session", headers=game).status_code == 409
     # tweede keer insturen mag niet
     assert client.post("/game/session/finish", headers=game, json={"score": 999, "coins_collected": 1}).status_code == 409
 
@@ -71,6 +74,8 @@ def test_invalid_scores_rejected(client):
     assert client.post("/game/session/finish", headers=game,
                        json={"score": 10, "coins_collected": 1, "golden_coins_collected": 2}).status_code == 422
     assert client.get("/game/session", headers={"X-Game-Token": "nep"}).status_code == 401
+    assert client.get("/game/session", headers=game).status_code == 200
+    assert client.get("/players/me/scores", headers=auth).json() == []
 
 
 def test_shop_and_loadout(client):
@@ -133,6 +138,104 @@ def test_join_code_and_status_polling(client):
     assert [e["username"] for e in lvl2] == ["joiner"]
 
 
+def test_expired_session_refuses_link_code_and_score(client, monkeypatch):
+    from app import config
+
+    auth = register(client, "verlopen")
+    monkeypatch.setattr(config, "GAME_SESSION_MINUTES", -1)
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    game = {"X-Game-Token": start["game_token"]}
+    assert client.get("/game/session", headers=game).status_code == 410
+    assert client.post("/game/join", json={"code": start["join_code"]}).status_code == 404
+    result = client.post("/game/session/finish", headers=game, json={"score": 1, "coins_collected": 1})
+    assert result.status_code == 410
+    assert client.get("/players/me/scores", headers=auth).json() == []
+
+
+def simultaneous_posts(client, path, *requests):
+    barrier = Barrier(len(requests), timeout=10)
+
+    def post(kwargs):
+        barrier.wait()
+        return client.post(path, **kwargs)
+
+    with ThreadPoolExecutor(max_workers=len(requests)) as pool:
+        return list(pool.map(post, requests))
+
+
+def test_simultaneous_join_and_finish_are_single_use(client):
+    auth = register(client, "dubbel")
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    code = {"json": {"code": start["join_code"]}}
+    joins = simultaneous_posts(client, "/game/join", code, code)
+    assert sorted(r.status_code for r in joins) == [200, 404]
+
+    old = {"X-Game-Token": start["game_token"]}
+    score = {"score": 12, "coins_collected": 3, "golden_coins_collected": 1, "duration_seconds": 60}
+    assert client.get("/game/session", headers=old).status_code == 401
+    assert client.post("/game/session/finish", headers=old, json=score).status_code == 401
+
+    token = next(r.json()["game_token"] for r in joins if r.status_code == 200)
+    finish = {"headers": {"X-Game-Token": token}, "json": score}
+    results = simultaneous_posts(client, "/game/session/finish", finish, finish)
+    assert sorted(r.status_code for r in results) == [200, 409]
+    saved = client.get("/players/me/scores", headers=auth).json()
+    assert len(saved) == 1
+    status = client.get(f"/game/sessions/{start['session_id']}", headers=auth).json()
+    assert status["score"] == saved[0] and status["status"] == "finished"
+    assert client.get("/players/me/coins", headers=auth).json() == {"coins": 3, "total_coins_collected": 3}
+    assert len(client.get("/players/me/coins/history", headers=auth).json()) == 1
+
+
+def test_code_redemption_revokes_an_already_authenticated_finish(client):
+    from fastapi import HTTPException
+
+    from app.database import SessionLocal
+    from app.deps import get_game_session
+    from app.routers.game import finish_session
+    from app.schemas import GameResultIn
+
+    auth = register(client, "ingehaald")
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    with SessionLocal() as db:
+        # Tussen de authenticatie en het opslaan gebruikt een tweede client de code.
+        session = get_game_session(db, start["game_token"])
+        assert client.post("/game/join", json={"code": start["join_code"]}).status_code == 200
+        with pytest.raises(HTTPException) as error:
+            finish_session(GameResultIn(score=1, coins_collected=1), session, db)
+        assert error.value.status_code == 401
+    assert client.get("/players/me/scores", headers=auth).json() == []
+
+
+def test_two_starts_cannot_spend_the_same_boost(client):
+    auth = register(client, "laatste_boost")
+    play(client, auth, 50, 50)
+    assert client.post("/shop/upgrades/magnet/buy", json={}, headers=auth).status_code == 200
+    request = {"headers": auth, "json": {"use_upgrades": ["magnet", "magnet"]}}
+    starts = simultaneous_posts(client, "/game/sessions", request, request)
+    assert sorted(r.status_code for r in starts) == [201, 409]
+    assert next(r.json()["loadout"] for r in starts if r.status_code == 201) == ["magnet"]
+    assert client.get("/players/me/upgrades", headers=auth).json() == []
+
+
+def test_concurrent_sessions_add_both_rewards(client):
+    auth = register(client, "speler_twee_potjes")
+    requests = []
+    for coins in (3, 5):
+        start = client.post("/game/sessions", json={}, headers=auth).json()
+        requests.append({
+            "headers": {"X-Game-Token": start["game_token"]},
+            "json": {"score": coins, "coins_collected": coins},
+        })
+    results = simultaneous_posts(client, "/game/session/finish", *requests)
+    assert all(r.status_code == 200 for r in results)
+    assert max(r.json()["coins_balance"] for r in results) == 8
+    assert client.get("/players/me/coins", headers=auth).json() == {"coins": 8, "total_coins_collected": 8}
+    history = client.get("/players/me/coins/history", headers=auth).json()
+    assert sorted(row["amount"] for row in history) == [3, 5]
+    assert history[0]["balance_after"] == 8
+
+
 def test_leaderboard_dashboard_profile(client):
     a = register(client, "abdul")
     play(client, a, 9000, 10)
@@ -152,11 +255,59 @@ def test_leaderboard_dashboard_profile(client):
 
 def test_update_account_and_logout(client):
     auth = register(client, "wijzig")
+    assert client.patch("/players/me", json={"username": "nieuwe_naam"}, headers=auth).status_code == 200
+    assert client.post("/auth/login", json={"username": "nieuwe_naam", "password": "geheim123"}).status_code == 200
     assert client.patch("/players/me", json={"password": "nieuw123"}, headers=auth).status_code == 400
     assert client.patch("/players/me", json={"password": "nieuw123", "current_password": "geheim123"}, headers=auth).status_code == 200
-    assert client.post("/auth/login", json={"username": "wijzig", "password": "nieuw123"}).status_code == 200
+    assert client.post("/auth/login", json={"username": "nieuwe_naam", "password": "nieuw123"}).status_code == 200
     assert client.post("/auth/logout", headers=auth).status_code == 204
     assert client.get("/players/me", headers=auth).status_code == 401
+
+
+def test_rename_keeps_player_scores_and_game_session(client):
+    auth = register(client, "oude_naam")
+    play(client, auth, 420, 12)
+    original = client.get("/players/me", headers=auth).json()
+    session = client.post("/game/sessions", json={}, headers=auth).json()
+    game = {"X-Game-Token": session["game_token"]}
+
+    updated = client.patch("/players/me", json={"username": "Nieuwe.Speler-1"}, headers=auth)
+    assert updated.status_code == 200
+    assert updated.json() == {**original, "username": "Nieuwe.Speler-1"}
+    assert client.get("/players/me", headers=auth).json() == updated.json()
+    assert client.get("/game/session", headers=game).json()["username"] == "Nieuwe.Speler-1"
+    board = client.get("/scores/leaderboard?limit=100").json()
+    entry = next(row for row in board if row["player_id"] == original["id"])
+    assert entry["username"] == "Nieuwe.Speler-1" and entry["best_score"] == 420
+
+    assert client.post("/auth/logout", headers=auth).status_code == 204
+    assert client.post("/auth/login", json={"username": "oude_naam", "password": "geheim123"}).status_code == 401
+    login = client.post("/auth/login", json={"username": "nieuwe.speler-1", "password": "geheim123"})
+    assert login.status_code == 200 and login.json()["player"] == updated.json()
+
+
+def test_rename_allows_changing_only_capitalization(client):
+    auth = register(client, "hoofdletters")
+    response = client.patch("/players/me", json={"username": "HoofdLetters"}, headers=auth)
+    assert response.status_code == 200 and response.json()["username"] == "HoofdLetters"
+    assert client.get("/players/me", headers=auth).json()["username"] == "HoofdLetters"
+
+
+def test_rename_rejects_another_players_name_case_insensitively(client):
+    auth = register(client, "speler_a")
+    register(client, "speler_b")
+    original = client.get("/players/me", headers=auth).json()
+    conflict = client.patch("/players/me", json={"username": "Speler_B", "email": "ander@test.nl"}, headers=auth)
+    assert conflict.status_code == 409
+    assert client.get("/players/me", headers=auth).json() == original
+
+
+def test_rename_requires_login_and_valid_username(client):
+    assert client.patch("/players/me", json={"username": "zonder_login"}).status_code == 401
+    auth = register(client, "geldige_naam")
+    for invalid in ("", "ab", "a" * 33, "met spatie", "naam@site.nl"):
+        assert client.patch("/players/me", json={"username": invalid}, headers=auth).status_code == 422
+    assert client.get("/players/me", headers=auth).json()["username"] == "geldige_naam"
 
 
 def test_players_overview_and_stats(client):
@@ -281,9 +432,24 @@ def test_admin_usernames_env(client, monkeypatch):
     from app import config
     import uuid
     naam = "baas" + uuid.uuid4().hex[:6]
-    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
     h = register(client, naam.upper())
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {naam})
     assert client.get("/players/me", headers=h).json()["is_admin"] is True
     assert client.get("/admin/players", headers=h).status_code == 200
     h2 = register(client, "gewoon" + uuid.uuid4().hex[:6])
     assert client.get("/players/me", headers=h2).json()["is_admin"] is False
+
+
+def test_admin_name_stays_reserved_after_rename(client, monkeypatch):
+    from app import config
+
+    admin = register(client, "teamlid")
+    player = register(client, "andere_speler")
+    monkeypatch.setattr(config, "ADMIN_USERNAMES", {"teamlid"})
+    changed = client.patch("/players/me", json={"username": "nieuw_teamlid"}, headers=admin)
+    assert changed.status_code == 200 and changed.json()["is_admin"] is True
+    assert client.patch("/players/me", json={"username": "TeamLid"}, headers=player).status_code == 409
+    assert client.get("/players/me", headers=player).json()["is_admin"] is False
+    signup = {"username": "TEAMLID", "email": "tweede@test.nl", "password": "geheim123"}
+    assert client.post("/auth/register", json=signup).status_code == 409
+    assert client.patch("/players/me", json={"username": "TeamLid"}, headers=admin).status_code == 200

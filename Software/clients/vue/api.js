@@ -15,11 +15,9 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
 
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const options = { method, headers };
+  if (body !== undefined) options.body = JSON.stringify(body);
+  const res = await fetch(`${API_URL}${path}`, options);
   if (res.status === 401 && auth) localStorage.removeItem(TOKEN_KEY); // token verlopen
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
@@ -55,7 +53,7 @@ export async function logout() {
 }
 export const getMe = () => request("/players/me");
 export const updateMe = (changes) => request("/players/me", { method: "PATCH", body: changes });
-// changes: { email } of { password, current_password }
+// changes: { username }, { email } of { password, current_password }
 
 // ---------- Dashboard ----------
 export const getDashboard = () => request("/players/me/dashboard");

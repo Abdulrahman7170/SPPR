@@ -25,6 +25,9 @@ def _issue_token(db: DB, player: Player) -> TokenOut:
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterIn, db: DB):
     """Account aanmaken. Je bent daarna meteen ingelogd."""
+    # Na een naamswijziging mag niemand via de oude naam admin worden.
+    if data.username.lower() in config.ADMIN_USERNAMES:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Deze gebruikersnaam is gereserveerd")
     taken = db.scalar(
         select(Player).where(
             or_(func.lower(Player.username) == data.username.lower(), func.lower(Player.email) == data.email.lower())
@@ -35,7 +38,6 @@ def register(data: RegisterIn, db: DB):
     player = Player(username=data.username, email=data.email.lower(), password_hash=hash_password(data.password))
     db.add(player)
     db.commit()
-    apply_admin_list(db, player)
     return _issue_token(db, player)
 
 

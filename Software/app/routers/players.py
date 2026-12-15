@@ -18,7 +18,7 @@ from app.schemas import (
 )
 from app.security import hash_password, verify_password
 from app.seed import DEFAULT_CHARACTER
-from app.services import best_score, delete_player, delete_score, games_played, owned_upgrades, rank_of
+from app.services import best_score, delete_player, delete_score, games_played, owned_upgrades, rank_of, update_username
 
 router = APIRouter(prefix="/players", tags=["Spelers"])
 
@@ -59,7 +59,9 @@ def get_me(player: CurrentPlayer):
 
 @router.patch("/me", response_model=PlayerOut)
 def update_me(data: PlayerUpdateIn, player: CurrentPlayer, db: DB):
-    """E-mail en/of wachtwoord wijzigen."""
+    """Gebruikersnaam, e-mail en/of wachtwoord wijzigen."""
+    if data.username is not None:
+        update_username(db, player, data.username)
     if data.email is not None and data.email.lower() != player.email:
         if db.scalar(select(Player).where(func.lower(Player.email) == data.email.lower())):
             raise HTTPException(status.HTTP_409_CONFLICT, "E-mail is al in gebruik")

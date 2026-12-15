@@ -2,6 +2,8 @@
 
 #include "Dom/JsonObject.h"
 #include "HttpModule.h"
+#include "Engine/GameInstance.h"
+#include "Kismet/GameplayStatics.h"
 #include "Interfaces/IHttpResponse.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -32,7 +34,7 @@ namespace
 USpprJoinWithCode* USpprJoinWithCode::JoinWithCode(UObject* WorldContextObject, const FString& Code)
 {
 	USpprJoinWithCode* Action = NewObject<USpprJoinWithCode>();
-	Action->WorldContext = WorldContextObject;
+	Action->WorldContext = UGameplayStatics::GetGameInstance(WorldContextObject);
 	Action->Code = Code.TrimStartAndEnd().ToUpper();
 	Action->RegisterWithGameInstance(WorldContextObject);
 	return Action;
@@ -41,7 +43,7 @@ USpprJoinWithCode* USpprJoinWithCode::JoinWithCode(UObject* WorldContextObject, 
 USpprJoinWithCode* USpprJoinWithCode::JoinFromLaunchLink(UObject* WorldContextObject)
 {
 	USpprJoinWithCode* Action = NewObject<USpprJoinWithCode>();
-	Action->WorldContext = WorldContextObject;
+	Action->WorldContext = UGameplayStatics::GetGameInstance(WorldContextObject);
 	Action->LaunchToken = USpprApiSubsystem::TokenFromCommandLine();
 	Action->RegisterWithGameInstance(WorldContextObject);
 	return Action;
@@ -56,26 +58,39 @@ void USpprJoinWithCode::Activate()
 		return;
 	}
 
-	if (!LaunchToken.IsEmpty())
+	if (Api->bRequestPending || Api->IsJoined())
 	{
-		// Gestart via de website: token zit al in de startlink.
-		Api->GameToken = LaunchToken;
-		TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = MakeRequest(Api, TEXT("GET"), TEXT("/game/session"));
-		Req->SetHeader(TEXT("X-Game-Token"), LaunchToken);
-		Req->OnProcessRequestComplete().BindUObject(this, &USpprJoinWithCode::OnResponse);
-		Req->ProcessRequest();
+		Finish(false, {}, TEXT("Er is al een potje actief."));
 		return;
 	}
-	if (Code.IsEmpty())
+	const bool bLink = !LaunchToken.IsEmpty();
+	if (!bLink && Code.Len() != 6)
 	{
-		Finish(false, FSpprLoadout(), TEXT("Geen startlink of code. Typ de code van de website in."));
+		Finish(false, {}, TEXT("Neem de zes tekens van de website over."));
 		return;
 	}
-
-	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = MakeRequest(Api, TEXT("POST"), TEXT("/game/join"));
-	Req->SetContentAsString(FString::Printf(TEXT("{\"code\":\"%s\"}"), *Code.ReplaceCharWithEscapedChar()));
+	if (!bLink)
+	{
+		for (TCHAR C : Code)
+		{
+			if (!FChar::IsAlnum(C))
+			{
+				Finish(false, {}, TEXT("Gebruik alleen letters en cijfers."));
+				return;
+			}
+		}
+	}
+	Api->bRequestPending = true;
+	Revision = ++Api->Revision;
+	auto Req = bLink ? MakeRequest(Api, TEXT("GET"), TEXT("/game/session"))
+	                 : MakeRequest(Api, TEXT("POST"), TEXT("/game/join"));
+	if (bLink) Req->SetHeader(TEXT("X-Game-Token"), LaunchToken);
+	else Req->SetContentAsString(FString::Printf(TEXT("{\"code\":\"%s\"}"), *Code));
 	Req->OnProcessRequestComplete().BindUObject(this, &USpprJoinWithCode::OnResponse);
-	Req->ProcessRequest();
+	if (!Req->ProcessRequest() && Api->bRequestPending && Api->Revision == Revision)
+	{
+		OnResponse(Req, nullptr, false);
+	}
 }
 
 void USpprJoinWithCode::OnResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bOk)
@@ -84,23 +99,39 @@ void USpprJoinWithCode::OnResponse(FHttpRequestPtr Request, FHttpResponsePtr Res
 	const int32 Status = Response.IsValid() ? Response->GetResponseCode() : 0;
 	const FString Body = Response.IsValid() ? Response->GetContentAsString() : FString();
 
-	if (!Api || !bOk || Status < 200 || Status >= 300)
+	if (!Api || Api->Revision != Revision || !Api->bRequestPending)
 	{
-		if (Api && !LaunchToken.IsEmpty())
-		{
-			Api->ResetSession();
-		}
-		Finish(false, FSpprLoadout(), USpprApiSubsystem::ErrorFromResponse(Status, Body));
+		SetReadyToDestroy();
+		return;
+	}
+	Api->bRequestPending = false;
+	if (!bOk || Status < 200 || Status >= 300)
+	{
+		Finish(false, {}, USpprApiSubsystem::ErrorFromResponse(Status, Body));
 		return;
 	}
 
 	const TSharedPtr<FJsonObject> Json = ParseJson(Body);
-	FString Token;
-	if (Json.IsValid() && Json->TryGetStringField(TEXT("game_token"), Token))
+	FString Token = LaunchToken;
+	FString State, Expiry;
+	FDateTime Expires;
+	const FSpprLoadout Parsed = USpprApiSubsystem::ParseLoadout(Json);
+	if (!Json || Parsed.SessionId <= 0 || Parsed.Username.IsEmpty() ||
+		!Json->TryGetStringField(TEXT("status"), State) ||
+		!Json->TryGetStringField(TEXT("expires_at"), Expiry) ||
+		!FDateTime::ParseIso8601(*Expiry, Expires) ||
+		(Token.IsEmpty() && !Json->TryGetStringField(TEXT("game_token"), Token)) || Token.IsEmpty())
 	{
-		Api->GameToken = Token;
+		Finish(false, {}, TEXT("Onvolledig antwoord van de API. Maak een nieuw potje aan."));
+		return;
 	}
-	Api->Loadout = USpprApiSubsystem::ParseLoadout(Json);
+	if (State != TEXT("started") || Expires <= FDateTime::UtcNow())
+	{
+		Finish(false, {}, TEXT("Dit potje is afgelopen of verlopen. Start een nieuw potje."));
+		return;
+	}
+	Api->GameToken = Token;
+	Api->Loadout = Parsed;
 	Finish(true, Api->Loadout, FString());
 }
 
@@ -115,7 +146,7 @@ void USpprJoinWithCode::Finish(bool bSuccess, const FSpprLoadout& Loadout, const
 USpprSendScore* USpprSendScore::SendScore(UObject* WorldContextObject, int32 Score, int32 Coins, int32 GoldenCoins, int32 Level, int32 DurationSeconds)
 {
 	USpprSendScore* Action = NewObject<USpprSendScore>();
-	Action->WorldContext = WorldContextObject;
+	Action->WorldContext = UGameplayStatics::GetGameInstance(WorldContextObject);
 	Action->Score = FMath::Max(0, Score);
 	Action->Coins = FMath::Max(0, Coins);
 	Action->GoldenCoins = FMath::Max(0, GoldenCoins);
@@ -134,38 +165,54 @@ void USpprSendScore::Activate()
 		return;
 	}
 
-	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = MakeRequest(Api, TEXT("POST"), TEXT("/game/session/finish"));
+	if (Api->bRequestPending || GoldenCoins > Coins)
+	{
+		Finish(false, 0, 0, false, TEXT("Score al onderweg of ongeldige muntentelling."));
+		return;
+	}
+	Api->bRequestPending = true;
+	Revision = ++Api->Revision;
+	auto Req = MakeRequest(Api, TEXT("POST"), TEXT("/game/session/finish"));
 	Req->SetHeader(TEXT("X-Game-Token"), Api->GameToken);
 	Req->SetContentAsString(FString::Printf(
 		TEXT("{\"score\":%d,\"coins_collected\":%d,\"golden_coins_collected\":%d,\"level\":%d,\"duration_seconds\":%d}"),
 		Score, Coins, GoldenCoins, Level, DurationSeconds));
 	Req->OnProcessRequestComplete().BindUObject(this, &USpprSendScore::OnResponse);
-	Req->ProcessRequest();
+	if (!Req->ProcessRequest() && Api->bRequestPending && Api->Revision == Revision)
+	{
+		OnResponse(Req, nullptr, false);
+	}
 }
 
 void USpprSendScore::OnResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bOk)
 {
+	USpprApiSubsystem* Api = USpprApiSubsystem::Get(WorldContext.Get());
+	if (!Api || Api->Revision != Revision || !Api->bRequestPending)
+	{
+		SetReadyToDestroy();
+		return;
+	}
+	Api->bRequestPending = false;
 	const int32 Status = Response.IsValid() ? Response->GetResponseCode() : 0;
 	const FString Body = Response.IsValid() ? Response->GetContentAsString() : FString();
 	if (!bOk || Status < 200 || Status >= 300)
 	{
+		if (Status == 401 || Status == 409 || Status == 410) Api->ResetSession();
 		Finish(false, 0, 0, false, USpprApiSubsystem::ErrorFromResponse(Status, Body));
 		return;
 	}
 
 	int32 Earned = 0, Balance = 0;
 	bool bHighscore = false;
-	if (const TSharedPtr<FJsonObject> Json = ParseJson(Body))
+	const TSharedPtr<FJsonObject> Json = ParseJson(Body);
+	if (!Json || !Json->TryGetNumberField(TEXT("coins_earned"), Earned) ||
+		!Json->TryGetNumberField(TEXT("coins_balance"), Balance) ||
+		!Json->TryGetBoolField(TEXT("new_highscore"), bHighscore))
 	{
-		Json->TryGetNumberField(TEXT("coins_earned"), Earned);
-		Json->TryGetNumberField(TEXT("coins_balance"), Balance);
-		Json->TryGetBoolField(TEXT("new_highscore"), bHighscore);
+		Finish(false, 0, 0, false, TEXT("Geen bevestiging van de API."));
+		return;
 	}
-	// Potje is klaar: het token werkt niet nog een keer.
-	if (USpprApiSubsystem* Api = USpprApiSubsystem::Get(WorldContext.Get()))
-	{
-		Api->GameToken.Reset();
-	}
+	Api->ResetSession();
 	Finish(true, Earned, Balance, bHighscore, FString());
 }
 

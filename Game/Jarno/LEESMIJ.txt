@@ -1,0 +1,32 @@
+COIN COLLECTOR   |   Jarno, zo test je jouw level in Unreal 5.8
+
+1. Sluit Unreal en pak de hele ZIP uit in een nieuwe map.
+2. Dubbelklik op START HIER.cmd. Kies de .uproject van jouw werkende game.
+   De eerste keer kan het bouwen een paar minuten duren.
+3. Na de automatische proefronde opent de website. Laat het venster open.
+   Log in, klik bij My Account op Speel en laat de browser de game openen.
+
+Pak een munt en haal de finish. Wacht tot Unreal het opslaan bevestigt.
+Kijk of dezelfde score in My Account staat. Gebruik liefst een testaccount
+en speel eerst zonder boosts. Deze online ronde telt mee op de gedeelde
+API. Elke aangevinkte boost kost bij de start een exemplaar.
+
+De automatische proefronde gebruikt alleen een tijdelijke testserver op
+je pc. De uitslag staat in UITSLAG.txt, naast START HIER.cmd. Dat verslag
+kun je aan Koen geven. Voeg geen spelcode, wachtwoord of volledige logs toe.
+
+Handig om te weten
+- Vereist de bestaande UE 5.8 met Python, de C++-tools van Visual Studio
+  en een Windows SDK. De starter installeert niets.
+- Je originele project blijft intact. De starter kopieert lokaal Content
+  en Config naar %LOCALAPPDATA%\SPPR\J5.8. Zorg voor ruimte voor die
+  kopie plus enkele GB voor de build. Wijzigingen in het origineel of
+  de meegeleverde spelcode leveren een nieuwe speelkopie op.
+- Na een geslaagde test opent coincollector:// voor dit Windows-account
+  de speelkopie. Een volgende keer opent START HIER de site sneller.
+- Voor een ander project of een nieuwe proefronde sleep je de .uproject
+  op START HIER.cmd. Sluit de game eerst.
+- Opent de website niet vanzelf, ga dan naar http://localhost:5173/my-account.
+  Is poort 5173 bezet, sluit dan de andere lokale site en probeer opnieuw.
+- Opent het spel niet na Speel, dubbelklik dan op Bestanden\Game\Start-Game.cmd
+  en gebruik de zes tekens uit hetzelfde tabblad. Start geen tweede potje.
