@@ -6,8 +6,23 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
+void USpprApiSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	// Alleen lokale configuratie bepaalt het adres. Een startlink mag het niet wijzigen.
+	const FString Override = FPlatformMisc::GetEnvironmentVariable(TEXT("SPPR_API_URL")).TrimStartAndEnd();
+	if (Override.StartsWith(TEXT("http://")) || Override.StartsWith(TEXT("https://")))
+	{
+		BaseUrl = Override;
+		BaseUrl.RemoveFromEnd(TEXT("/"));
+	}
+}
+
 void USpprApiSubsystem::ResetSession()
 {
+	++Revision;
+	bRequestPending = false;
+	bOffline = false;
 	GameToken.Reset();
 	Loadout = FSpprLoadout();
 }
@@ -20,24 +35,39 @@ USpprApiSubsystem* USpprApiSubsystem::Get(const UObject* WorldContextObject)
 
 FString USpprApiSubsystem::TokenFromCommandLine()
 {
-	// Windows start de game als: MyProject.exe "coincollector://start?token=XYZ"
-	const FString Cmd = FCommandLine::Get();
-	const int32 Start = Cmd.Find(TEXT("token="), ESearchCase::IgnoreCase);
-	if (Start == INDEX_NONE)
+	// De Windows-launcher geeft het token buiten de commandoregel door.
+	FString Token = FPlatformMisc::GetEnvironmentVariable(TEXT("SPPR_GAME_TOKEN"));
+	if (Token.IsEmpty())
 	{
-		return FString();
-	}
-	FString Token = Cmd.Mid(Start + 6);
-	int32 End = INDEX_NONE;
-	for (const TCHAR Stop : {TEXT('&'), TEXT('"'), TEXT(' '), TEXT('/')})
-	{
-		const int32 Pos = Token.Find(FString(1, &Stop));
-		if (Pos != INDEX_NONE && (End == INDEX_NONE || Pos < End))
+		FString Link;
+		FParse::Value(FCommandLine::Get(), TEXT("-SpprLaunch="), Link);
+		if (!Link.RemoveFromStart(TEXT("coincollector://start?token=")) &&
+			!Link.RemoveFromStart(TEXT("coincollector://start/?token=")))
 		{
-			End = Pos;
+			return {};
 		}
+		Token = Link;
 	}
-	return End == INDEX_NONE ? Token : Token.Left(End);
+	if (Token.Len() != 43) return {};
+	for (TCHAR C : Token)
+	{
+		if (!FChar::IsAlnum(C) && C != TEXT('_') && C != TEXT('-')) return {};
+	}
+	return Token;
+}
+
+FSpprEffect FSpprLoadout::ActiveEffects(float ElapsedSeconds) const
+{
+	FSpprEffect Active;
+	for (const FSpprEffect& Effect : Effects)
+	{
+		if (Effect.Duration > 0.f && ElapsedSeconds >= Effect.Duration) continue;
+		Active.Speed *= Effect.Speed;
+		Active.Jump *= Effect.Jump;
+		Active.Coins *= Effect.Coins;
+		Active.Radius = FMath::Max(Active.Radius, Effect.Radius);
+	}
+	return Active;
 }
 
 FSpprLoadout USpprApiSubsystem::ParseLoadout(const TSharedPtr<FJsonObject>& Json)
@@ -72,15 +102,25 @@ FSpprLoadout USpprApiSubsystem::ParseLoadout(const TSharedPtr<FJsonObject>& Json
 			{
 				continue;
 			}
-			double Num = 0.0;
-			if ((*Effect)->TryGetNumberField(TEXT("speed_multiplier"), Num)) L.SpeedMultiplier *= Num;
-			if ((*Effect)->TryGetNumberField(TEXT("jump_multiplier"), Num))  L.JumpMultiplier *= Num;
-			if ((*Effect)->TryGetNumberField(TEXT("coin_multiplier"), Num))  L.CoinMultiplier *= Num;
-			if ((*Effect)->TryGetNumberField(TEXT("extra_seconds"), Num))    L.ExtraSeconds += FMath::RoundToInt(Num);
-			if ((*Effect)->TryGetNumberField(TEXT("radius"), Num))           L.MagnetRadius = FMath::Max(L.MagnetRadius, (float)Num);
-			if ((*Effect)->TryGetNumberField(TEXT("duration_seconds"), Num)) L.BoostDurationSeconds = FMath::Max(L.BoostDurationSeconds, (float)Num);
+			FSpprEffect& E = L.Effects.AddDefaulted_GetRef();
+			(*Effect)->TryGetNumberField(TEXT("speed_multiplier"), E.Speed);
+			(*Effect)->TryGetNumberField(TEXT("jump_multiplier"), E.Jump);
+			(*Effect)->TryGetNumberField(TEXT("coin_multiplier"), E.Coins);
+			(*Effect)->TryGetNumberField(TEXT("radius"), E.Radius);
+			(*Effect)->TryGetNumberField(TEXT("duration_seconds"), E.Duration);
+			L.BoostDurationSeconds = FMath::Max(L.BoostDurationSeconds, E.Duration);
+			int32 Extra = 0;
+			if ((*Effect)->TryGetNumberField(TEXT("extra_seconds"), Extra))
+			{
+				L.ExtraSeconds += FMath::Clamp(Extra, 0, 3540);
+			}
 		}
 	}
+	const FSpprEffect Initial = L.ActiveEffects(0.f);
+	L.SpeedMultiplier = Initial.Speed;
+	L.JumpMultiplier = Initial.Jump;
+	L.CoinMultiplier = Initial.Coins;
+	L.MagnetRadius = Initial.Radius;
 	return L;
 }
 

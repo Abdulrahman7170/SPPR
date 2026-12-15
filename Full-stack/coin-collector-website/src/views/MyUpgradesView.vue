@@ -1,11 +1,25 @@
 <script setup>
-// De pagina gebruikt dezelfde gedeelde store als de Coin Shop, zodat level
-// en actieve status direct overeenkomen met de gekochte upgrades.
-import { purchasedUpgrades } from '../stores/upgradeStore'
+import { ref } from 'vue'
+import { selectCharacter } from '@/api'
+import { useUpgradeStore } from '../stores/upgradeStore'
 
-// Zet een upgrade aan of uit zonder de andere upgradegegevens te wijzigen.
-function toggleUpgrade(upgrade) {
-  upgrade.active = !upgrade.active
+const { items, character, loading, error, refresh, reportError } = useUpgradeStore('collection')
+const saving = ref('')
+const selectionError = ref('')
+
+async function choose(item) {
+  if (saving.value || character.value === item.code) return
+  saving.value = item.code
+  selectionError.value = ''
+  try {
+    const player = await selectCharacter(item.code)
+    character.value = player.selected_character
+  } catch (e) {
+    selectionError.value = reportError(e)
+    if (e.status !== 401) await refresh()
+  } finally {
+    saving.value = ''
+  }
 }
 </script>
 
@@ -15,69 +29,69 @@ function toggleUpgrade(upgrade) {
       <p class="eyebrow">Jouw verzameling</p>
       <h1>My Upgrades</h1>
       <p class="page-intro">
-        Bekijk je levels en beheer welke upgrades actief zijn.
+        Kies je personage voor het volgende potje. Activeer boosts bij
+        <RouterLink to="/my-account">Mijn account</RouterLink> voordat je speelt.
       </p>
     </header>
 
-    <!-- Toon een duidelijke lege toestand als er nog geen upgrades zijn gekocht. -->
-    <section
-      v-if="purchasedUpgrades.length === 0"
-      class="empty-state"
-      aria-live="polite"
-    >
-      <span class="empty-icon" aria-hidden="true">+</span>
-      <h2>Nog geen upgrades</h2>
-      <p>Bezoek de Coin Shop om je eerste upgrade te kopen.</p>
-    </section>
-
+    <p v-if="selectionError" class="mb-4 text-red-300" role="alert">{{ selectionError }}</p>
+    <p v-if="loading" role="status">Voorraad ophalen…</p>
+    <p v-else-if="error" class="text-red-300" role="alert">
+      {{ error }}
+      <button class="cursor-pointer underline" type="button" @click="refresh">Opnieuw laden</button>
+    </p>
     <section v-else class="upgrades-panel" aria-labelledby="upgrades-title">
       <div class="section-heading">
-        <h2 id="upgrades-title">Gekochte upgrades</h2>
-        <p>{{ purchasedUpgrades.length }} actief/inactief</p>
+        <h2 id="upgrades-title">Je personages en boosts</h2>
+        <RouterLink to="/coin-shop">Naar de Coin Shop</RouterLink>
       </div>
-
       <div class="upgrade-grid">
-        <!-- Alle gegevens komen rechtstreeks uit de gedeelde upgradeStore. -->
         <article
-          v-for="upgrade in purchasedUpgrades"
-          :key="upgrade.id"
+          v-for="item in items"
+          :key="item.code"
           class="upgrade-card"
-          :class="{ 'upgrade-card--inactive': !upgrade.active }"
+          :class="{
+            'upgrade-card--inactive': item.category === 'character' && item.code !== character,
+          }"
         >
           <div class="image-wrap">
-            <img
-              :src="upgrade.image"
-              :alt="`Afbeelding van ${upgrade.name}`"
-            />
-            <span
-              class="status-badge"
-              :class="{ 'status-badge--inactive': !upgrade.active }"
-            >
-              {{ upgrade.active ? 'Actief' : 'Inactief' }}
-            </span>
+            <img v-if="item.image" :src="item.image" alt="" />
+            <i v-else class="fa-solid" :class="item.icon" aria-hidden="true"></i>
+            <span class="status-badge">{{ item.consumable ? 'Per potje' : 'Blijvend' }}</span>
           </div>
 
           <div class="upgrade-content">
             <div class="upgrade-heading">
-              <h3>{{ upgrade.name }}</h3>
-              <span class="level-badge">Level {{ upgrade.level }}/3</span>
+              <h3>{{ item.name }}</h3>
+              <span v-if="item.effect?.duration_seconds" class="duration-badge">
+                {{ item.effect.duration_seconds }} sec.
+              </span>
             </div>
 
-            <p class="description">{{ upgrade.description }}</p>
+            <p class="description">{{ item.description }}</p>
 
-            <div class="upgrade-details">
-              <span>Huidige status</span>
-              <strong>{{ upgrade.active ? 'Actief' : 'Inactief' }}</strong>
+            <div v-if="item.category === 'character'" class="mt-auto">
+              <button
+                type="button"
+                class="toggle-button"
+                :class="{ 'toggle-button--activate': item.code !== character }"
+                :disabled="!!saving || item.code === character"
+                :aria-pressed="item.code === character"
+                @click="choose(item)"
+              >
+                {{
+                  saving === item.code
+                    ? 'Opslaan…'
+                    : item.code === character
+                      ? 'Gekozen'
+                      : 'Kies dit personage'
+                }}
+              </button>
             </div>
-
-            <button
-              type="button"
-              class="toggle-button"
-              :class="{ 'toggle-button--activate': !upgrade.active }"
-              @click="toggleUpgrade(upgrade)"
-            >
-              {{ upgrade.active ? 'Uitschakelen' : 'Inschakelen' }}
-            </button>
+            <div v-else class="upgrade-details">
+              <span>Op voorraad</span>
+              <strong>{{ item.quantity }}</strong>
+            </div>
           </div>
         </article>
       </div>
@@ -125,7 +139,11 @@ function toggleUpgrade(upgrade) {
   color: #b9adca;
 }
 
-.empty-state,
+a {
+  color: #ddd6fe;
+  text-decoration: underline;
+}
+
 .upgrades-panel {
   width: 100%;
   box-sizing: border-box;
@@ -133,39 +151,6 @@ function toggleUpgrade(upgrade) {
   border-radius: 16px;
   background: linear-gradient(145deg, #1f1340, #120b26);
   box-shadow: 0 0 12px #2a1359;
-}
-
-.empty-state {
-  width: min(100%, 560px);
-  margin: 0 auto;
-  padding: 36px 20px;
-}
-
-.empty-icon {
-  display: inline-grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px solid #6d28d9;
-  border-radius: 50%;
-  background: rgba(124, 58, 237, 0.16);
-  color: #ddd6fe;
-  font-size: 1.7rem;
-  font-weight: 700;
-}
-
-.empty-state h2 {
-  margin: 14px 0 6px;
-  color: #c084fc;
-  font-size: 1.25rem;
-}
-
-.empty-state p {
-  margin: 0;
-  color: #b9adca;
-}
-
-.upgrades-panel {
   padding: 20px;
 }
 
@@ -182,12 +167,6 @@ function toggleUpgrade(upgrade) {
   margin: 0;
   color: #c084fc;
   font-size: 1.35rem;
-}
-
-.section-heading p {
-  margin: 0;
-  color: #8f829f;
-  font-size: 0.9rem;
 }
 
 .upgrade-grid {
@@ -225,10 +204,14 @@ function toggleUpgrade(upgrade) {
 }
 
 .image-wrap {
+  display: grid;
+  place-items: center;
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #17102d;
+  background: radial-gradient(circle, #482490, #17102d);
+  color: #ead7ff;
+  font-size: 4rem;
 }
 
 .image-wrap img {
@@ -251,11 +234,6 @@ function toggleUpgrade(upgrade) {
   font-weight: 700;
 }
 
-.status-badge--inactive {
-  border-color: #716b78;
-  color: #c7c2cc;
-}
-
 .upgrade-content {
   display: flex;
   flex: 1;
@@ -274,9 +252,10 @@ function toggleUpgrade(upgrade) {
   margin: 0;
   color: #fff;
   font-size: 1.25rem;
+  overflow-wrap: anywhere;
 }
 
-.level-badge {
+.duration-badge {
   flex-shrink: 0;
   padding: 5px 9px;
   border: 1px solid #5b21b6;
@@ -336,7 +315,11 @@ function toggleUpgrade(upgrade) {
   color: #fff;
 }
 
-.toggle-button:hover {
+.toggle-button:disabled {
+  cursor: default;
+}
+
+.toggle-button:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 0 20px #a855f7;
 }

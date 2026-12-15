@@ -1,5 +1,7 @@
 import os
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db")
 
@@ -53,6 +55,7 @@ def test_game_flow_scores_and_coins(client):
     res = client.post("/game/session/finish", headers=game,
                       json={"score": 150, "coins_collected": 60, "golden_coins_collected": 5}).json()
     assert res["coins_balance"] == 60 and res["new_highscore"] is True
+    assert client.get("/game/session", headers=game).status_code == 409
     # tweede keer insturen mag niet
     assert client.post("/game/session/finish", headers=game, json={"score": 999, "coins_collected": 1}).status_code == 409
 
@@ -71,6 +74,8 @@ def test_invalid_scores_rejected(client):
     assert client.post("/game/session/finish", headers=game,
                        json={"score": 10, "coins_collected": 1, "golden_coins_collected": 2}).status_code == 422
     assert client.get("/game/session", headers={"X-Game-Token": "nep"}).status_code == 401
+    assert client.get("/game/session", headers=game).status_code == 200
+    assert client.get("/players/me/scores", headers=auth).json() == []
 
 
 def test_shop_and_loadout(client):
@@ -131,6 +136,104 @@ def test_join_code_and_status_polling(client):
 
     lvl2 = client.get("/scores/leaderboard?level=2").json()
     assert [e["username"] for e in lvl2] == ["joiner"]
+
+
+def test_expired_session_refuses_link_code_and_score(client, monkeypatch):
+    from app import config
+
+    auth = register(client, "verlopen")
+    monkeypatch.setattr(config, "GAME_SESSION_MINUTES", -1)
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    game = {"X-Game-Token": start["game_token"]}
+    assert client.get("/game/session", headers=game).status_code == 410
+    assert client.post("/game/join", json={"code": start["join_code"]}).status_code == 404
+    result = client.post("/game/session/finish", headers=game, json={"score": 1, "coins_collected": 1})
+    assert result.status_code == 410
+    assert client.get("/players/me/scores", headers=auth).json() == []
+
+
+def simultaneous_posts(client, path, *requests):
+    barrier = Barrier(len(requests), timeout=10)
+
+    def post(kwargs):
+        barrier.wait()
+        return client.post(path, **kwargs)
+
+    with ThreadPoolExecutor(max_workers=len(requests)) as pool:
+        return list(pool.map(post, requests))
+
+
+def test_simultaneous_join_and_finish_are_single_use(client):
+    auth = register(client, "dubbel")
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    code = {"json": {"code": start["join_code"]}}
+    joins = simultaneous_posts(client, "/game/join", code, code)
+    assert sorted(r.status_code for r in joins) == [200, 404]
+
+    old = {"X-Game-Token": start["game_token"]}
+    score = {"score": 12, "coins_collected": 3, "golden_coins_collected": 1, "duration_seconds": 60}
+    assert client.get("/game/session", headers=old).status_code == 401
+    assert client.post("/game/session/finish", headers=old, json=score).status_code == 401
+
+    token = next(r.json()["game_token"] for r in joins if r.status_code == 200)
+    finish = {"headers": {"X-Game-Token": token}, "json": score}
+    results = simultaneous_posts(client, "/game/session/finish", finish, finish)
+    assert sorted(r.status_code for r in results) == [200, 409]
+    saved = client.get("/players/me/scores", headers=auth).json()
+    assert len(saved) == 1
+    status = client.get(f"/game/sessions/{start['session_id']}", headers=auth).json()
+    assert status["score"] == saved[0] and status["status"] == "finished"
+    assert client.get("/players/me/coins", headers=auth).json() == {"coins": 3, "total_coins_collected": 3}
+    assert len(client.get("/players/me/coins/history", headers=auth).json()) == 1
+
+
+def test_code_redemption_revokes_an_already_authenticated_finish(client):
+    from fastapi import HTTPException
+
+    from app.database import SessionLocal
+    from app.deps import get_game_session
+    from app.routers.game import finish_session
+    from app.schemas import GameResultIn
+
+    auth = register(client, "ingehaald")
+    start = client.post("/game/sessions", json={}, headers=auth).json()
+    with SessionLocal() as db:
+        # Tussen de authenticatie en het opslaan gebruikt een tweede client de code.
+        session = get_game_session(db, start["game_token"])
+        assert client.post("/game/join", json={"code": start["join_code"]}).status_code == 200
+        with pytest.raises(HTTPException) as error:
+            finish_session(GameResultIn(score=1, coins_collected=1), session, db)
+        assert error.value.status_code == 401
+    assert client.get("/players/me/scores", headers=auth).json() == []
+
+
+def test_two_starts_cannot_spend_the_same_boost(client):
+    auth = register(client, "laatste_boost")
+    play(client, auth, 50, 50)
+    assert client.post("/shop/upgrades/magnet/buy", json={}, headers=auth).status_code == 200
+    request = {"headers": auth, "json": {"use_upgrades": ["magnet", "magnet"]}}
+    starts = simultaneous_posts(client, "/game/sessions", request, request)
+    assert sorted(r.status_code for r in starts) == [201, 409]
+    assert next(r.json()["loadout"] for r in starts if r.status_code == 201) == ["magnet"]
+    assert client.get("/players/me/upgrades", headers=auth).json() == []
+
+
+def test_concurrent_sessions_add_both_rewards(client):
+    auth = register(client, "speler_twee_potjes")
+    requests = []
+    for coins in (3, 5):
+        start = client.post("/game/sessions", json={}, headers=auth).json()
+        requests.append({
+            "headers": {"X-Game-Token": start["game_token"]},
+            "json": {"score": coins, "coins_collected": coins},
+        })
+    results = simultaneous_posts(client, "/game/session/finish", *requests)
+    assert all(r.status_code == 200 for r in results)
+    assert max(r.json()["coins_balance"] for r in results) == 8
+    assert client.get("/players/me/coins", headers=auth).json() == {"coins": 8, "total_coins_collected": 8}
+    history = client.get("/players/me/coins/history", headers=auth).json()
+    assert sorted(row["amount"] for row in history) == [3, 5]
+    assert history[0]["balance_after"] == 8
 
 
 def test_leaderboard_dashboard_profile(client):

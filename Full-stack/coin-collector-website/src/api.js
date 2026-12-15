@@ -116,10 +116,16 @@ export const admin = {
 
 // ---------- Game starten vanuit de website ----------
 // useUpgrades: codes van boosts/perks die de speler dit potje wil inzetten, bv. ["magnet"]
-// Geeft { session_id, join_code, launch_url, ... }. Toon join_code op het scherm als reserve.
+// Geef de sessie ook terug als de browser het openen van de game blokkeert.
 export async function startGame(useUpgrades = []) {
   const session = await request("/game/sessions", { method: "POST", body: { use_upgrades: useUpgrades } });
-  window.location.href = session.launch_url; // opent de game via coincollector://
+  if (session.launch_url?.startsWith("coincollector://start?token=")) {
+    try {
+      window.location.href = session.launch_url;
+    } catch {
+      // De speler kan de eenmalige code in de game invoeren.
+    }
+  }
   return session;
 }
 export const getGameStatus = (sessionId) => request(`/game/sessions/${sessionId}`);

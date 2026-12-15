@@ -9,14 +9,14 @@ Lokaal testen kan met `http://localhost:8000` (zie `Software/README.md`).
 
 | Trello-kaart | Wie | Wat gebruikt de API |
 |---|---|---|
-| Gebruikers kunnen een account aanmaken en inloggen / Usersystem | Jens, Abdulrahman | `register`, `login`, `logout` in `clients/vue/api.js` |
+| Gebruikers kunnen een account aanmaken en inloggen / Usersystem | Jens, Abdulrahman | `register`, `login`, `logout` in `Full-stack/coin-collector-website/src/api.js` |
 | My account | Jens, Abdulrahman | `getMe`, `updateMe` |
 | Dashboard | Jens, Abdulrahman | `getDashboard` (alles in één request) |
 | Coinshop / Add ons kopen met munten | Jens, Abdulrahman | `getShop`, `buyUpgrade` |
 | My upgrades | Jens, Abdulrahman | `getMyUpgrades` |
 | Ranglijst / eerdere scores | Jens, Abdulrahman | `getLeaderboard`, `getMyScores` |
 | Game starten vanuit de website | iedereen | `startGame` → `coincollector://` link of code van 6 tekens |
-| Vue haalt de score op en toont deze | Jens, Abdulrahman | `waitForGameResult(session_id)` |
+| Vue haalt de score op en toont deze | Jens, Abdulrahman | `getGameStatus(session_id)` in `PlayGame.vue` |
 | Add ons terugsturen naar spel | Jarno | `GET /game/session` → `character` + `upgrades[].effect` |
 | Boost en powerups / Perks | Jarno | upgrades met `category` = `boost` / `perk`, waarden in `effect` |
 | De speler kan een ander personage kiezen | Jarno + website | `getCharacters`, `selectCharacter`; game leest `character` |
@@ -24,133 +24,76 @@ Lokaal testen kan met `http://localhost:8000` (zie `Software/README.md`).
 | Gouden munten (10 punten) / timer 60 s | Jarno | game rekent `score` zelf uit, stuurt `golden_coins_collected` en `duration_seconds` mee |
 | Meerdere levels | Jarno | `level` meesturen; ranglijst per level met `?level=2` |
 
-## Het volledige verloop
+## Spelen op Windows
 
-```
- Vue (ingelogd)                     API                               Unreal
- ───────────────                    ───                               ──────
- startGame(["magnet"]) ───POST /game/sessions──►  maakt sessie
-                       ◄── session_id, join_code, launch_url
- window.location = launch_url  ───────────────────────────────────►  CoinCollector.exe "coincollector://start?token=XYZ"
- toont join_code als reserve                                          (of speler typt code → POST /game/join)
- waitForGameResult(session_id)      ◄──GET /game/session (X-Game-Token)──  wie speelt er, personage, boosts + effecten
-   (pollt elke 3 s)                                                   ... 60 seconden spelen ...
-                                    ◄──POST /game/session/finish────  score, coins, level
-                                       slaat score + coins op
- toont score + nieuw saldo  ◄─ status "finished" + score
-```
+1. Dubbelklik in de projectmap op **Start-Coin-Collector.cmd**. Houd het venster open. De eerste keer bouwt het script de arena met de geïnstalleerde Unreal Editor en registreert het de startlink voor je eigen Windows-account.
+2. Log in op de website. Koop zo nodig items in **Coin Shop** en kies je personage in **My Upgrades**.
+3. Ga naar **My Account**, vink eventueel boosts aan en klik op **Speel**. De API haalt van elke gekozen boost één exemplaar uit je voorraad zodra de sessie is gemaakt. Personages blijven behouden.
+4. Sta toe dat de browser Coin Collector opent. Opent de game niet, start dan **Game/Start-Game.cmd** en voer de spelcode van zes tekens in. Gebruik de code alleen als de startlink niet werkte. Ze vervangt het token van de startlink. Start geen tweede potje om een boost opnieuw te proberen.
+5. Beweeg met **WASD** of de pijltjestoetsen en spring met de spatiebalk. Na 60 seconden plus eventuele extra tijd stuurt Unreal de score, het aantal munten inclusief goud, het aantal gouden munten, het level en de speelduur op. Goud geeft 10 punten. Dubbele munten verhogen het saldo, zonder extra score.
+6. Laat de game open tot de bevestiging verschijnt. De website controleert de status elke drie seconden. Opnieuw versturen na een verbroken verbinding kan met dezelfde sessie. Bij een al afgerond potje staat de uitslag op de website.
 
-## Voor Jens & Abdulrahman (Vue)
+**Oefenen zonder account** gebruikt geen sessie en bewaart geen score. Als de site al draait, open dan [My Account](http://localhost:5173/my-account). De gedeelde API kan bij de eerste aanvraag even nodig hebben om op te starten.
 
-De website koppelen jullie zelf aan de API. Dat is in een paar stappen gedaan:
+## Pakket voor Jarno
 
-1. Kopieer [`clients/vue/api.js`](../clients/vue/api.js) naar `Full-stack/coin-collector-website/src/api.js`.
-   Daarin staan kant-en-klare functies voor alles: `register`, `login`, `logout`, `getMe`, `getShop`, `buyUpgrade`,
-   `getMyUpgrades`, `getLeaderboard`, `getPlayers`, `getStats`, `startGame`, enz. Ze gebruiken standaard de online API.
-2. Gebruik ze in een pagina, bv. inloggen:
-   ```js
-   import { login } from "@/api";
-   await login(username.value, password.value);   // token wordt vanzelf onthouden
-   ```
-3. Wil je tegen een lokale API testen? Zet in `.env.local`: `VITE_API_URL=http://localhost:8000`.
+Download [SPPR-voor-Jarno.zip](../../Game/SPPR-voor-Jarno.zip) uit `Game`. Start de versie uit de uitgepakte ZIP. In `Game/Jarno` staan de losse bronbestanden voor het maken van het pakket.
 
-Probeer een endpoint eerst uit op https://sppr-api.onrender.com/docs, dan weet je wat je terugkrijgt.
+Pak de ZIP uit op de Windows-pc waar de originele game draait. Sluit Unreal, dubbelklik op **START HIER.cmd** en kies het bestaande `.uproject`. De starter maakt een lokale kopie van `Content` en `Config`, bouwt de meegeleverde C++-module en test een ronde met een tijdelijke lokale testserver. Dit vereist Unreal 5.8 met de meegeleverde Python, de C++-tools van Visual Studio en de Windows SDK. De starter installeert niets.
 
-Zo werkt de Speel-knop:
+Na de proefronde staat een deelbaar verslag in `UITSLAG.txt`. Pas na succes koppelt de starter de startlink van het huidige Windows-account aan de speelkopie en opent de website. Test daarna handmatig de bediening, het oppakken van een munt en het verschijnen van de eindscore op de website. Deze ronde gebruikt de gedeelde online API. De proefronde controleert alleen de spelkoppeling met een nagebootste API en kan ook met nul munten slagen.
 
-```js
-import { startGame, waitForGameResult } from "@/api";
+Bij dezelfde invoer gebruikt de starter de bestaande speelkopie. Sleep de `.uproject` op **START HIER.cmd** voor een nieuwe test. Speelkopieën staan onder `%LOCALAPPDATA%\SPPR\J5.8`. Houd per kopie rekening met de omvang van de assets en enkele GB aan lokale buildbestanden.
 
-async function play() {
-  const session = await startGame(selectedBoosts);  // opent de game
-  joinCode.value = session.join_code;                 // tonen: "Start de game niet? Typ code ABC123"
-  const score = await waitForGameResult(session.session_id);
-  lastScore.value = score;                            // { score, coins_collected, level, ... }
-}
-```
+Bouw voor een nieuwe ZIP eerst de Vue-website tegen de gedeelde API met `npm run build` in `Full-stack/coin-collector-website`. Voer daarna vanuit de hoofdmap `python Game/Jarno/pakket.py SPPR-voor-Jarno.zip` uit met een nieuwe bestandsnaam. Het pakket bevat de gebouwde website en broncode. De originele assets en Config blijven buiten de ZIP.
 
-Foutmeldingen: `err.message` is een Nederlandse tekst van de API, `err.status` de code
-(401 niet ingelogd, 402 niet genoeg coins, 403 personage niet gekocht, 409 al in gebruik).
+## Welke versie van de game draait er?
 
-## Voor Jarno (Unreal)
-
-In het project zit een kant-en-klare koppeling: de **SPPR-module** (`Game/MyProject/Source/MyProject/Sppr*`).
-Je hoeft niets van HTTP of JSON te weten: je gebruikt alleen Blueprint-blokken. Zoek in een Blueprint op **SPPR**.
-
-### 0. Eenmalig: project openen
-
-1. `git pull` en dubbelklik op `Game/MyProject/MyProject.uproject`.
-2. Vraagt Unreal *"The following modules are missing or built with a different engine version... Rebuild?"* → **Yes**.
-   Dit compileert de module (een paar minuten).
-   Fout over Visual Studio? Installeer Visual Studio 2022 met de workload **Game development with C++**.
-
-### 1. Speler koppelen: blok `Join With Code`
-
-Maak een klein scherm (Widget Blueprint) met een tekstveld en een Start-knop. Bij **On Clicked** van de knop:
-
-```
-Get Text (tekstveld) → To String → [Join With Code]  Code
-                                     ├─ Success → scherm weg (Remove from Parent), spelen
-                                     │             Loadout: Username, Character, SpeedMultiplier, ...
-                                     └─ Failed  → toon "Error" (bv. "Onbekende of verlopen code")
-```
-
-De code van 6 tekens krijg je op de website na **Speel**, of voor testen op https://sppr-api.onrender.com/docs
-(**Authorize** → `POST /game/sessions` → `join_code`).
-
-Gestart via de website-link (`coincollector://...`)? Gebruik dan eerst **`Join From Launch Link`** (bv. in de Level Blueprint bij BeginPlay):
-Success = meteen spelen, Failed = geen link, toon het code-scherm.
-
-### 2. Personage en boosts gebruiken: blok `Get Loadout`
-
-Overal in de game: **Get Game Instance → Get Subsystem (Sppr Api Subsystem) → Get Loadout**, en dan **Break SpprLoadout**:
-
-| Veld | Betekenis |
-|---|---|
-| `Username` | wie er speelt |
-| `Character` | `default`, `golden_skin` of `robot` |
-| `Upgrades` | codes van de meegenomen boosts |
-| `SpeedMultiplier` / `JumpMultiplier` / `CoinMultiplier` | 1 = normaal, 1.5 = 50% meer |
-| `ExtraSeconds` | extra tijd op de timer |
-| `MagnetRadius` | 0 = geen magneet |
-| `BoostDurationSeconds` | hoe lang de boosts werken |
-
-Bijvoorbeeld: `Max Walk Speed` van je character × `SpeedMultiplier`.
-`Is Joined` vertelt of de speler gekoppeld is. Codes en effecten staan in [`app/seed.py`](../app/seed.py).
-
-### 3. Score versturen: blok `Send Score` (mag later)
-
-Waar het potje eindigt (timer op 0, finish, game over):
-
-```
-[Send Score]  Score, Coins, Golden Coins, Level   (Duration Seconds: optioneel, onder het pijltje)
-   ├─ Success → CoinsEarned, CoinsBalance, NewHighscore (handig voor het eindscherm)
-   └─ Failed  → Error
-```
-
-Daarna staan de coins op het account en ziet de website de score. Een potje accepteert maar één score.
-
-### API-adres
-
-Standaard `https://sppr-api.onrender.com`. Lokaal testen: **Get Subsystem (Sppr Api Subsystem) → Set Base Url** = `http://localhost:8000`.
-
-<details><summary>Zonder de module (zelf HTTP-verzoeken doen)</summary>
-
-```
-POST /game/join              Body: {"code": "ABC123"}          → game_token + loadout
-GET  /game/session           Header: X-Game-Token: <token>     → loadout
-POST /game/session/finish    Header: X-Game-Token: <token>
-                             Body: {"score": 230, "coins_collected": 41, "golden_coins_collected": 3, "level": 1}
-```
-
-</details>
-
-## Eenmalig per pc: game-link activeren
-
-Op de pc waar de game staat:
+**De aparte arena** gebruikt de C++-module uit `Game/MyProject/Source` met `/Engine/Maps/Entry`. Ze bevat een eigen speelveld, munten en personages. Het bouwscript kopieert de broncode naar `%LOCALAPPDATA%\SPPR\Arena-<versie>\MyProject`. Het schrijft niet in de oorspronkelijke levels. Benodigd zijn Node.js, Unreal Engine 5.5 t/m 5.8 met de C++-toolchain van Visual Studio en de Windows SDK. De arena is getest met UE 5.5.4. Voer na het wijzigen van de C++-code opnieuw de build uit met de game gesloten. Gebruik hiervoor dit commando vanuit de projectmap.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\register-protocol.ps1 -GameExe "C:\pad\naar\CoinCollector.exe"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Game\Build-Arena.ps1 -Register
 ```
 
-Daarna opent `coincollector://...` in de browser de game. Werkt dit niet, dan blijft de code van 6 tekens altijd werken.
+**Het originele project** staat in `Game/MyProject/MyProject.uproject` en gebruikt Unreal Engine 5.8. Gebruik op een pc met de volledige `Content`-map en de bijbehorende `Config` de knop **Game/Koppel-Origineel.cmd**. Sluit eerst Unreal. Het script controleert de versie, de belangrijkste Blueprints en de World Partition-actors. Pas na een geslaagde build wijst het de Windows-startlink naar het originele project. Met `Game/Start-Game.cmd` kun je daarna ook handmatig een spelcode invoeren.
+
+De module opent na het koppelen vanuit `MainMenu` de map `Main`. Het oorspronkelijke menu blijft bereikbaar voor offline spel. De online ronde gebruikt één timer en leest `CoinValue` van `BP_Coin`. Een waarde van 10, de tag `Golden` of de klasse `BP_GoldenCoin` markeert goud. De spawner blijft staan. De magneet en het oprapen via de Blueprint werken de score van het personage bij. De timer, finish en doodstriggers kunnen het potje afronden. De eerste afronding verstuurt de gespeelde tijd en de eindscore.
+
+De materiaalvarianten voor `robot` en `golden_skin` gebruiken een blauwe of gouden metaalkleur op de bestaande Manny- en Quinn-materialen met de parameter `Paint Tint`. Een personage met andere materialen behoudt zijn eigen uiterlijk. Controleer de kleuren en de triggers in het oorspronkelijke 5.8-level.
+
+Voor een controle zonder te bouwen of te registreren kun je vanuit de projectmap dit commando gebruiken.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Game\Build-Origineel.ps1 -CheckOnly
+```
+
+Voor het originele level heb je de volledige lokale `Content`-map nodig, inclusief `__ExternalActors__`. Git negeert de `.uasset`-bestanden. `BP/WBP_Timer.uasset` is alleen een verwijzing. Het timerbestand zelf staat in `UI/WBP_Timer.uasset`. Controleer ook `UI/WBP_MainMenu.uasset`, `ThirdPerson/Blueprints` en de mesh voor de munt onder `Fab`.
+
+Voor een bestaande Windows-build met deze module kun je de startlink ook naar de verpakte game laten wijzen.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Software\tools\register-protocol.ps1 -GameExe "C:\Games\CoinCollector\MyProject.exe"
+```
+
+## Hoe de koppeling werkt
+
+| Stap | API |
+|---|---|
+| Vue vraagt na inloggen een potje aan | `POST /game/sessions` met `use_upgrades` en het accounttoken |
+| Windows opent de link | De launcher controleert `coincollector://start?token=…` en geeft het speltoken aan Unreal via `SPPR_GAME_TOKEN` |
+| Unreal controleert het potje | `GET /game/session` met header `X-Game-Token` |
+| Handmatige ingang | `POST /game/join` met `code` geeft een nieuw speltoken en alle sessiegegevens |
+| Unreal verstuurt het resultaat | `POST /game/session/finish` met header `X-Game-Token` |
+| Vue haalt de uitslag op | `GET /game/sessions/{id}` met het accounttoken |
+
+De native module voert dit zelf uit. Gebruik de Blueprint-acties `Join With Code`, `Join From Launch Link` en `Send Score` alleen voor een eigen vervangende spelstroom. Dubbel aanroepen kan de score blokkeren. In `Get Loadout` staan de speler, het personage, upgrades en effecten. De native timer houdt per boost de eigen werkingsduur aan.
+
+## Lokaal ontwikkelen en testen
+
+Standaard gebruiken website en launcher de gedeelde Render-API. Voor een eigen database start je `Software/Start-API.cmd`, zet je `VITE_API_URL=http://127.0.0.1:8000` in `Full-stack/coin-collector-website/.env.local` en voeg je `-ApiUrl http://127.0.0.1:8000` toe aan het registratiecommando. Herstart de website. Voor rechtstreeks starten uit de editor kun je `SPPR_API_URL` als omgevingsvariabele instellen. Verwijder de lokale override en registreer opnieuw zonder `-ApiUrl` om terug te gaan naar de gedeelde API.
+
+Voor de automatische test heb je een gebouwde arena en de Python-omgeving van `Software` nodig. De test start een tijdelijke FastAPI-server met SQLite, koopt een robot en drie boosts en draait een versneld potje in Unreal zonder beeldscherm. Hij vergelijkt score, saldo en speelduur met de gegevens van het account.
+
+```powershell
+.\Software\.venv\Scripts\python.exe .\Software\tools\test_unreal.py "C:\Program Files\Epic Games\UE_5.5\Engine\Binaries\Win64\UnrealEditor.exe" "$env:LOCALAPPDATA\SPPR\Arena-5.5\MyProject\MyProject.uproject"
+```

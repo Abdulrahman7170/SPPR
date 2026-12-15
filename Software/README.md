@@ -5,6 +5,12 @@ Slaat spelers, scores, coins, gekochte upgrades en personages op, en start potje
 
 **Hoe alles aan elkaar knoopt, per teamlid: [docs/KOPPELING.md](docs/KOPPELING.md)**
 
+## Spelen met Unreal
+
+Dubbelklik in de projectmap op [Start-Coin-Collector.cmd](../Start-Coin-Collector.cmd). Log in en kies **My Account → Speel**. De website toont ook een spelcode voor [handmatig starten](../Game/Start-Game.cmd).
+
+Op een pc zonder de originele Unreal-assets gebruikt de launcher een aparte arena met dezelfde C++-module. De [handleiding](docs/KOPPELING.md) beschrijft de installatie, het oorspronkelijke 5.8-project en de test met een tijdelijke database. Gebruik voor de lokale API SQLite 3.35 of hoger. De online API gebruikt PostgreSQL.
+
 ## Online (voor het hele team) ✅
 
 De API draait online met één gedeelde database. **Game en website gebruiken dit adres** (`clients/vue/api.js` staat er standaard op):

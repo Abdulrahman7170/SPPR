@@ -8,6 +8,15 @@
 
 class FJsonObject;
 
+struct FSpprEffect
+{
+	float Speed = 1.f;
+	float Jump = 1.f;
+	float Coins = 1.f;
+	float Radius = 0.f;
+	float Duration = 0.f;
+};
+
 /** Wat de speler voor dit potje heeft gekozen op de website. */
 USTRUCT(BlueprintType)
 struct FSpprLoadout
@@ -31,6 +40,8 @@ struct FSpprLoadout
 	UPROPERTY(BlueprintReadOnly, Category = "SPPR") float MagnetRadius = 0.f;
 	/** Hoe lang de boosts werken (langste van alle gekozen boosts). */
 	UPROPERTY(BlueprintReadOnly, Category = "SPPR") float BoostDurationSeconds = 0.f;
+	TArray<FSpprEffect> Effects;
+	FSpprEffect ActiveEffects(float ElapsedSeconds) const;
 };
 
 UCLASS()
@@ -39,6 +50,7 @@ class MYPROJECT_API USpprApiSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	/** Adres van de API. Lokaal testen: zet op http://localhost:8000 */
 	UPROPERTY(BlueprintReadWrite, Category = "SPPR")
 	FString BaseUrl = TEXT("https://sppr-api.onrender.com");
@@ -58,6 +70,10 @@ public:
 	// ---- intern gebruikt door de blokken ----
 	FString GameToken;
 	FSpprLoadout Loadout;
+	bool bRequestPending = false;
+	bool bLaunchAttempted = false;
+	bool bOffline = false;
+	int32 Revision = 0;
 
 	static USpprApiSubsystem* Get(const UObject* WorldContextObject);
 	/** Leest het game-token uit de startlink: coincollector://start?token=XYZ */

@@ -1,104 +1,45 @@
 <script setup>
 import { ref } from 'vue'
+import { buyUpgrade } from '@/api'
+import { useUpgradeStore } from '../stores/upgradeStore'
 
-// De shop gebruikt dezelfde refs als My Upgrades, zodat levels en status
-// overal direct beschikbaar blijven.
-import { coins, purchasedUpgrades } from '../stores/upgradeStore'
+const { items, coins, loading, error, refresh, reportError } = useUpgradeStore('shop')
+const buying = ref('')
+const message = ref('')
+const failed = ref(false)
 
-const purchaseMessage = ref({
-  text: '',
-  type: 'success'
-})
-
-// De drie beschikbare upgrades. De basisprijs wordt voor elk volgend level
-// vermenigvuldigd met het nieuwe level.
-const upgrades = [
-  {
-    id: 1,
-    name: 'Speed',
-    description: 'De speler kan sneller lopen.',
-    price: 100,
-    image: '/images/Speed.jpg'
-  },
-  {
-    id: 2,
-    name: 'Jump',
-    description: 'De speler kan hoger springen.',
-    price: 150,
-    image: '/images/Jump.jpg'
-  },
-  {
-    id: 3,
-    name: 'Magnet',
-    description: 'Trekt automatisch coins naar de speler.',
-    price: 200,
-    image: '/images/Magnet.jpg'
-  }
-]
-
-// Haalt de opgeslagen upgrade op. Het resultaat is undefined als deze nog
-// niet is gekocht.
-function getPurchasedUpgrade(upgrade) {
-  return purchasedUpgrades.value.find(item => item.id === upgrade.id)
+function buyLabel(item) {
+  if (buying.value === item.code) return 'Bezig met kopen…'
+  if (item.quantity >= item.max_quantity) return item.consumable ? 'Voorraad vol' : 'In bezit'
+  if (coins.value < item.price) return 'Te weinig coins'
+  return item.category === 'character' ? 'Koop personage' : 'Koop één stuk'
 }
 
-// Geeft 0 terug voor een nog niet gekochte upgrade.
-function getLevel(upgrade) {
-  return getPurchasedUpgrade(upgrade)?.level ?? 0
-}
-
-// Level 1 gebruikt de oorspronkelijke prijs, level 2 twee keer die prijs,
-// en level 3 drie keer die prijs.
-function getNextPrice(upgrade) {
-  return upgrade.price * (getLevel(upgrade) + 1)
-}
-
-function showMessage(text, type = 'success') {
-  purchaseMessage.value = { text, type }
-}
-
-// Voert alle aankoopcontroles uit voordat het saldo en de gedeelde store
-// worden bijgewerkt.
-function buyUpgrade(upgrade) {
-  const currentLevel = getLevel(upgrade)
-
-  if (currentLevel >= 3) {
-    showMessage(`${upgrade.name} heeft al het maximale level.`, 'error')
+async function buy(item) {
+  if (
+    buying.value ||
+    loading.value ||
+    item.quantity >= item.max_quantity ||
+    coins.value < item.price
+  ) {
     return
   }
-
-  const nextLevel = currentLevel + 1
-  const price = getNextPrice(upgrade)
-
-  if (coins.value < price) {
-    showMessage(
-      `Je hebt niet genoeg coins voor ${upgrade.name} level ${nextLevel}.`,
-      'error'
-    )
-    return
+  buying.value = item.code
+  message.value = ''
+  try {
+    const receipt = await buyUpgrade(item.code)
+    coins.value = receipt.coins_left
+    item.quantity = receipt.quantity_owned
+    message.value = receipt.upgrade.name + ' gekocht voor ' + receipt.coins_spent + ' coins.'
+    failed.value = false
+  } catch (e) {
+    failed.value = true
+    message.value = reportError(e)
+    // Bij een onderbroken antwoord kan de aankoop al verwerkt zijn.
+    if (e.status !== 401) await refresh()
+  } finally {
+    buying.value = ''
   }
-
-  const purchased = getPurchasedUpgrade(upgrade)
-
-  // Trek pas af nadat alle controles zijn geslaagd.
-  coins.value -= price
-
-  if (purchased) {
-    // Behoud de bestaande actieve status wanneer een upgrade wordt verbeterd.
-    purchased.level = nextLevel
-  } else {
-    // Een nieuwe upgrade begint standaard op level 1 en is actief.
-    purchasedUpgrades.value.push({
-      ...upgrade,
-      level: 1,
-      active: true
-    })
-  }
-
-  showMessage(
-    `${upgrade.name} is gekocht! Level ${nextLevel} is nu beschikbaar.`,
-    'success'
-  )
 }
 </script>
 
@@ -108,72 +49,65 @@ function buyUpgrade(upgrade) {
       <p class="eyebrow">Upgrade jouw speler</p>
       <h1>Coin Shop</h1>
       <p class="shop-intro">
-        Kies een upgrade en verbeter hem stap voor stap tot level 3.
+        Kies je personage bij <RouterLink to="/my-upgrades">My Upgrades</RouterLink>. Vink je boosts
+        aan bij <RouterLink to="/my-account">Mijn account</RouterLink> voordat je speelt.
       </p>
     </header>
 
     <section class="balance-card" aria-label="Huidig aantal coins">
       <span class="balance-label">Huidig aantal coins</span>
-      <strong>{{ coins }}</strong>
+      <strong>{{ loading || error ? '…' : coins }}</strong>
       <span>coins</span>
     </section>
 
     <p
-      v-if="purchaseMessage.text"
+      v-if="message"
       class="purchase-message"
-      :class="`purchase-message--${purchaseMessage.type}`"
+      :class="failed ? 'purchase-message--error' : 'purchase-message--success'"
       role="status"
-      aria-live="polite"
     >
-      {{ purchaseMessage.text }}
+      {{ message }}
     </p>
 
-    <section class="upgrades-section" aria-labelledby="upgrades-title">
+    <p v-if="loading" role="status">Shop ophalen…</p>
+    <p v-else-if="error" class="purchase-message purchase-message--error" role="alert">
+      {{ error }}
+      <button class="cursor-pointer underline" type="button" @click="refresh">Opnieuw laden</button>
+    </p>
+    <section v-else class="upgrades-section" aria-labelledby="upgrades-title">
       <div class="section-heading">
         <h2 id="upgrades-title">Beschikbare upgrades</h2>
-        <p>Maximaal 3 levels per upgrade</p>
+        <p>Elke gekozen boost kost één exemplaar per potje.</p>
       </div>
-
+      <p v-if="!items.length">Er zijn nog geen upgrades te koop.</p>
       <div class="upgrade-grid">
-        <article
-          v-for="upgrade in upgrades"
-          :key="upgrade.id"
-          class="upgrade-card"
-        >
-          <div class="image-wrap">
-            <img
-              :src="upgrade.image"
-              :alt="`Afbeelding van ${upgrade.name}`"
-            />
+        <article v-for="item in items" :key="item.code" class="upgrade-card">
+          <div class="image-wrap" aria-hidden="true">
+            <img v-if="item.image" :src="item.image" alt="" />
+            <i v-else class="fa-solid" :class="item.icon"></i>
           </div>
-
           <div class="upgrade-content">
             <div class="upgrade-heading">
-              <h3>{{ upgrade.name }}</h3>
-              <span class="level-badge">Level {{ getLevel(upgrade) }}/3</span>
+              <h3>{{ item.name }}</h3>
+              <span class="quantity-badge">
+                {{ item.consumable ? 'Voorraad ' + item.quantity : 'Blijvend' }}
+              </span>
             </div>
 
-            <p class="description">{{ upgrade.description }}</p>
+            <p class="description">{{ item.description }}</p>
 
             <div class="upgrade-details">
-              <span>Volgende prijs</span>
-              <strong v-if="getLevel(upgrade) < 3">
-                {{ getNextPrice(upgrade) }} coins
-              </strong>
-              <strong v-else>Maximaal level bereikt</strong>
+              <span>Prijs per stuk</span>
+              <strong>{{ item.price }} coins</strong>
             </div>
 
             <button
               type="button"
               class="buy-button"
-              :disabled="getLevel(upgrade) >= 3"
-              @click="buyUpgrade(upgrade)"
+              :disabled="!!buying || item.quantity >= item.max_quantity || coins < item.price"
+              @click="buy(item)"
             >
-              {{
-                getLevel(upgrade) >= 3
-                  ? 'Maximaal level'
-                  : `Koop level ${getLevel(upgrade) + 1}`
-              }}
+              {{ buyLabel(item) }}
             </button>
           </div>
         </article>
@@ -220,6 +154,11 @@ function buyUpgrade(upgrade) {
 .shop-intro {
   margin: 8px 0 0;
   color: #b9adca;
+}
+
+.shop-intro a {
+  color: #ddd6fe;
+  text-decoration: underline;
 }
 
 .balance-card {
@@ -334,9 +273,13 @@ function buyUpgrade(upgrade) {
 }
 
 .image-wrap {
+  display: grid;
+  place-items: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #17102d;
+  background: radial-gradient(circle, #482490, #17102d);
+  color: #ead7ff;
+  font-size: 4rem;
 }
 
 .image-wrap img {
@@ -364,9 +307,10 @@ function buyUpgrade(upgrade) {
   margin: 0;
   color: #fff;
   font-size: 1.25rem;
+  overflow-wrap: anywhere;
 }
 
-.level-badge {
+.quantity-badge {
   flex-shrink: 0;
   padding: 5px 9px;
   border: 1px solid #5b21b6;
@@ -443,7 +387,7 @@ function buyUpgrade(upgrade) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .upgrade-card:last-child {
+  .upgrade-card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: calc(50% - 8px);
     justify-self: center;
@@ -482,7 +426,7 @@ function buyUpgrade(upgrade) {
     grid-template-columns: 1fr;
   }
 
-  .upgrade-card:last-child {
+  .upgrade-card:last-child:nth-child(odd) {
     grid-column: auto;
     width: 100%;
   }

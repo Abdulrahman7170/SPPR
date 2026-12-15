@@ -1,21 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import { getMyUpgrades } from '@/api'
-
-const upgrades = ref([])
-const loading = ref(true)
-const error = ref(null)
-
-onMounted(async () => {
-  try {
-    upgrades.value = await getMyUpgrades()
-  } catch (e) {
-    console.error('Fout bij ophalen upgrades:', e)
-    error.value = e.message
-  } finally {
-    loading.value = false
-  }
-})
+defineProps({ upgrades: Array, loading: Boolean, error: String })
 </script>
 
 <template>
