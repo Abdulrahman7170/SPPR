@@ -82,7 +82,7 @@ void USpprRound::Boot()
 		}
 	}
 	// Een lokaal potje vanuit het bestaande Blueprint-menu blijft ongewijzigd.
-	if (bMenuMap || Arena) ShowPanel(EPhase::Menu);
+	if (Arena) ShowPanel(EPhase::Menu);
 }
 
 void USpprRound::Join(bool bLink)
@@ -186,33 +186,24 @@ void USpprRound::CoinDestroyed(AActor* Pickup)
 	}
 }
 
-
 void USpprRound::Collect(AActor* Pickup, AActor* Other)
 {
 	if (Phase != EPhase::Playing || !Other || Other != UGameplayStatics::GetPlayerPawn(this, 0)) return;
-
+	// Eerst uit de lijst halen zodat overlap, magneet en Destroy samen slechts één munt opleveren.
 	if (!Pickups.RemoveSingleSwap(Pickup)) return;
-
 	const auto* Value = FindFProperty<FIntProperty>(Pickup->GetClass(), TEXT("CoinValue"));
 	const int32 Points = Value ? FMath::Max(1, Value->GetPropertyValue_InContainer(Pickup)) : 1;
-
-	const bool bGold = Pickup->ActorHasTag(TEXT("Golden")) || Pickup->GetClass()->GetFName() == TEXT("BP_GoldenCoin_C");
-
-	const int32 Reward = bGold ? 10 : Points;
-
-	Coins += Reward;
-	Score += Reward;
-
-	if (bGold) Golden += Reward;
-
+	const bool bGold = Points == 10 || Pickup->ActorHasTag(TEXT("Golden")) || Pickup->GetClass()->GetFName() == TEXT("BP_GoldenCoin_C");
+	const int32 Amount = FMath::Max(1, FMath::RoundToInt(Api->Loadout.ActiveEffects(Elapsed).Coins));
+	Coins += bGold ? 10 * Amount : Amount;
+	if (bGold) Golden += 10 * Amount;
+	Score += bGold ? 10 : Points;
 	if (const auto* PlayerScore = FindFProperty<FIntProperty>(Other->GetClass(), TEXT("Score")))
 	{
 		PlayerScore->SetPropertyValue_InContainer(Other, Score);
 	}
-
 	if (IsValid(Pickup) && !Pickup->IsActorBeingDestroyed()) Pickup->Destroy();
 }
-
 
 void USpprRound::StepMain(const FSpprEffect& Effect)
 {
