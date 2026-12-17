@@ -12,5 +12,8 @@
 "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/MyProject.cpp.obj"
 "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/SpprApiActions.cpp.obj"
 "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/SpprApiSubsystem.cpp.obj"
+"C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/SpprArena.cpp.obj"
+"C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/SpprRound.cpp.obj"
+"C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/SpprRoundUI.cpp.obj"
 "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/PerModuleInline.gen.cpp.obj"
 /OUT:"C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/x64/UnrealEditor/Development/MyProject/UnrealEditor-MyProject.lib"
