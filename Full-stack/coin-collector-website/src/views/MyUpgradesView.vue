@@ -8,14 +8,16 @@ const saving = ref('')
 const selectionError = ref('')
 
 async function choose(item) {
+  // Voorkom een dubbele selectie en laat de huidige keuze ongemoeid.
   if (saving.value || character.value === item.code) return
   saving.value = item.code
   selectionError.value = ''
-  try {
+  try { 
     const player = await selectCharacter(item.code)
     character.value = player.selected_character
   } catch (e) {
     selectionError.value = reportError(e)
+    // Vernieuw de voorraad alleen wanneer de sessie nog geldig is.
     if (e.status !== 401) await refresh()
   } finally {
     saving.value = ''
@@ -24,6 +26,7 @@ async function choose(item) {
 </script>
 
 <template>
+  <!-- Hoofdweergave van de verzameling en de beschikbare personages. -->
   <main
     class="box-border w-full min-h-full p-[25px] text-center text-[#f8fafc] border border-[#3b1d8a] rounded-[20px] bg-[#0f0a1c] shadow-[0_0_30px_#1f0f45] max-[620px]:p-4"
   >
@@ -49,6 +52,7 @@ async function choose(item) {
       {{ error }}
       <button class="cursor-pointer underline" type="button" @click="refresh">Opnieuw laden</button>
     </p>
+    <!-- De kaarten worden pas weergegeven nadat de voorraadstatus is verwerkt. -->
     <section
       v-else
       class="box-border w-full border border-[#3b1d8a] rounded-[16px] bg-[linear-gradient(145deg,#1f1340,#120b26)] shadow-[0_0_12px_#2a1359] p-5 max-[620px]:p-[14px]"
@@ -63,6 +67,7 @@ async function choose(item) {
         <RouterLink class="text-[#ddd6fe] underline" to="/coin-shop">Naar de Coin Shop</RouterLink>
       </div>
       <div class="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[620px]:grid-cols-1">
+        <!-- Elke kaart toont een personage of een boost met de bijbehorende voorraad. -->
         <article
           v-for="item in items"
           :key="item.code"

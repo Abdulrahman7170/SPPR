@@ -2,3 +2,5 @@
 #include "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/UnrealEditor/Inc/MyProject/UHT/MyProject.init.gen.cpp"
 #include "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/UnrealEditor/Inc/MyProject/UHT/SpprApiActions.gen.cpp"
 #include "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/UnrealEditor/Inc/MyProject/UHT/SpprApiSubsystem.gen.cpp"
+#include "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/UnrealEditor/Inc/MyProject/UHT/SpprArena.gen.cpp"
+#include "C:/Users/Jarno/Documents/GitHub/SPPR/Game/MyProject/Intermediate/Build/Win64/UnrealEditor/Inc/MyProject/UHT/SpprRound.gen.cpp"

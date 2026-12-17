@@ -191,10 +191,14 @@ void ASpprArenaMode::StepRound(float DeltaSeconds, float Speed, float Jump, floa
 			Coin->SetVisibility(true, true);
 		}
 		if (Distance > FMath::Max(86.f, MagnetRadius)) continue;
+
 		const int32 Amount = FMath::Max(1, FMath::RoundToInt(CoinMultiplier));
-		Coins += Amount;
-		if (IsGolden(I)) GoldenCoins += Amount;
-		Score += IsGolden(I) ? 10 : 1;
+		const int32 Reward = IsGolden(I) ? 10 : 1;
+
+		Coins += Reward * Amount;
+		if (IsGolden(I)) GoldenCoins += Reward * Amount;
+		Score += Reward;
+
 		Coin->SetVisibility(false, true);
 		RespawnAt[I] = Elapsed + 7.f;
 	}

@@ -9,6 +9,7 @@ const message = ref('')
 const failed = ref(false)
 
 function buyLabel(item) {
+  // Geef de knoptekst op basis van de huidige aankoopstatus.
   if (buying.value === item.code) return 'Bezig met kopen…'
   if (item.quantity >= item.max_quantity) return item.consumable ? 'Voorraad vol' : 'In bezit'
   if (coins.value < item.price) return 'Te weinig coins'
@@ -16,6 +17,7 @@ function buyLabel(item) {
 }
 
 async function buy(item) {
+  // Stop wanneer er al een aankoop loopt of wanneer de upgrade niet beschikbaar is.
   if (
     buying.value ||
     loading.value ||
@@ -28,6 +30,7 @@ async function buy(item) {
   message.value = ''
   try {
     const receipt = await buyUpgrade(item.code)
+    // Werk het saldo en de voorraad bij met het antwoord van de server.
     coins.value = receipt.coins_left
     item.quantity = receipt.quantity_owned
     message.value = receipt.upgrade.name + ' gekocht voor ' + receipt.coins_spent + ' coins.'
@@ -44,6 +47,7 @@ async function buy(item) {
 </script>
 
 <template>
+  <!-- Hoofdweergave van de Coin Shop en het huidige saldo. -->
   <main
     class="box-border w-full min-h-full p-[25px] text-center text-[#f8fafc] border border-[#3b1d8a] rounded-[20px] bg-[#0f0a1c] shadow-[0_0_30px_#1f0f45] max-[620px]:p-4"
   >
@@ -65,6 +69,7 @@ async function buy(item) {
       </p>
     </header>
 
+    <!-- Toon het aantal beschikbare coins voordat de upgrades worden geladen. -->
     <section
       class="box-border flex items-baseline justify-center gap-2 w-[min(100%,430px)] min-h-[78px] mt-0 mx-auto mb-[18px] py-4 px-5 border border-[#3b1d8a] rounded-[16px] bg-[linear-gradient(145deg,#1f1340,#120b26)] shadow-[0_0_12px_#2a1359] text-[#b9adca] max-[620px]:flex-wrap"
       aria-label="Huidig aantal coins"
@@ -100,6 +105,7 @@ async function buy(item) {
       {{ error }}
       <button class="cursor-pointer underline" type="button" @click="refresh">Opnieuw laden</button>
     </p>
+    <!-- De upgradekaarten worden pas weergegeven nadat de shopstatus is verwerkt. -->
     <section
       v-else
       class="box-border w-full p-5 border border-[#3b1d8a] rounded-[16px] bg-[linear-gradient(145deg,#1f1340,#120b26)] shadow-[0_0_12px_#2a1359] max-[620px]:p-[14px]"
@@ -115,6 +121,7 @@ async function buy(item) {
       </div>
       <p v-if="!items.length">Er zijn nog geen upgrades te koop.</p>
       <div class="grid grid-cols-3 gap-4 max-[900px]:grid-cols-2 max-[620px]:grid-cols-1">
+        <!-- Elke kaart toont een upgrade, de prijs en de beschikbare voorraad. -->
         <article
           v-for="item in items"
           :key="item.code"
